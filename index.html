@@ -5,103 +5,866 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NYXCORE Studio — Free 8h Access Key</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #09090b; color: #e4e4e7; font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .card { width: 100%; max-width: 480px; background: #111113; border: 1px solid #222226; border-radius: 12px; padding: 24px; }
-    .hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #1f1f23; padding-bottom: 12px; margin-bottom: 16px; }
-    .hdr h1 { font-size: 17px; font-weight: 600; color: #f4f4f5; }
-    .hdr span { font-size: 11px; color: #71717a; font-family: ui-monospace, monospace; }
-    .ad-box { background: #16161a; border: 1px dashed #27272a; border-radius: 8px; min-height: 95px; display: flex; align-items: center; justify-content: center; color: #52525b; font-size: 12px; margin: 12px 0; padding: 10px; text-align: center; }
-    .desc { font-size: 13px; color: #a1a1aa; line-height: 1.5; margin-bottom: 14px; }
-    .bar-wrap { display: none; background: #1c1c20; height: 6px; border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
-    .bar-fill { width: 0%; height: 100%; background: #f4f4f5; transition: width 1s linear; }
-    .key-out { display: none; background: #18181b; border: 1px solid #2e2e34; border-radius: 8px; padding: 12px; margin-bottom: 12px; text-align: center; font-family: ui-monospace, monospace; font-size: 16px; font-weight: 700; color: #76b900; letter-spacing: 0.04em; user-select: all; }
-    .err-txt { display: none; color: #f87171; font-size: 12.5px; margin-bottom: 10px; text-align: center; }
-    button { width: 100%; height: 44px; background: #f4f4f5; color: #09090b; border: none; border-radius: 8px; font-weight: 600; font-size: 13.5px; cursor: pointer; transition: transform 0.12s ease; }
-    button:active:not(:disabled) { transform: scale(0.985); }
-    button:disabled { background: #18181b; color: #71717a; border: 1px solid #27272a; cursor: not-allowed; }
+    :root {
+      --bg: #070709;
+      --surface: rgba(17, 17, 21, 0.82);
+      --surface-elevated: rgba(24, 24, 30, 0.92);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink: #f4f4f6;
+      --muted: #9898a6;
+      --subtle: #5c5c6b;
+      --accent: #76b900;
+      --accent-glow: rgba(118, 185, 0, 0.35);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Animated Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 45%, #000 25%, transparent 80%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 25%, transparent 80%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.45;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(118, 185, 0, 0.32), transparent 70%);
+      top: -80px;
+      left: calc(50% - 260px);
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(244, 244, 246, 0.14), transparent 70%);
+      bottom: -70px;
+      right: calc(50% - 240px);
+      animation-delay: -6s;
+    }
+
+    /* Main Portal Card */
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 490px;
+      animation: cardEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(118, 185, 0, 0.8), rgba(255, 255, 255, 0.9), transparent);
+      animation: topBeam 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .card.unlocked {
+      border-color: rgba(118, 185, 0, 0.35);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.7),
+        0 0 36px rgba(118, 185, 0, 0.1),
+        inset 0 1px 0 rgba(118, 185, 0, 0.2);
+    }
+
+    /* Header */
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #23232b, #121216);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-mark svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent);
+      filter: drop-shadow(0 0 6px var(--accent-glow));
+    }
+
+    .brand-text h1 {
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .brand-text h1 span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(118, 185, 0, 0.1);
+      border: 1px solid rgba(118, 185, 0, 0.26);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #a3e635;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulseDot 1.8s ease-out infinite;
+    }
+
+    /* Ad Slots */
+    .ad-box {
+      position: relative;
+      background: rgba(12, 12, 16, 0.72);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      min-height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--subtle);
+      font-size: 12px;
+      margin: 14px 0;
+      padding: 12px;
+      text-align: center;
+      overflow: hidden;
+      transition: border-color 0.25s ease;
+    }
+
+    .ad-box:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Center Status Area */
+    .status-panel {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin: 16px 0;
+      transition: border-color 0.3s ease;
+    }
+
+    .desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    /* Smooth Progress Track */
+    .progress-section {
+      display: none;
+      margin-top: 14px;
+      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-meta strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .bar-wrap {
+      position: relative;
+      background: #17171d;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .bar-fill {
+      position: relative;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #76b900, #bef264, #ffffff);
+      border-radius: 999px;
+      transition: width 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 14px rgba(118, 185, 0, 0.55);
+    }
+
+    .bar-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+      animation: barShimmer 1.25s linear infinite;
+    }
+
+    /* Error Box */
+    .err-txt {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-bg);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      color: var(--danger);
+      font-size: 12.5px;
+      text-align: center;
+      animation: shakeIn 0.35s ease both;
+    }
+
+    /* Generated Key Reveal */
+    .key-wrap {
+      display: none;
+      margin-top: 14px;
+      animation: popReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .key-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-family: var(--mono);
+    }
+
+    .key-label span.ready {
+      color: #a3e635;
+    }
+
+    .key-out {
+      position: relative;
+      background: #0d110a;
+      border: 1px solid rgba(118, 185, 0, 0.42);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 17px;
+      font-weight: 700;
+      color: #a3e635;
+      letter-spacing: 0.05em;
+      user-select: all;
+      word-break: break-all;
+      box-shadow: inset 0 0 22px rgba(118, 185, 0, 0.09);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .key-out:hover {
+      border-color: rgba(163, 230, 53, 0.75);
+    }
+
+    .key-out:active {
+      transform: scale(0.99);
+    }
+
+    /* Live 8-Hour Expiry Countdown */
+    .ttl-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(12, 16, 10, 0.72);
+      border: 1px solid rgba(118, 185, 0, 0.22);
+      border-radius: var(--radius-sm);
+    }
+
+    .ttl-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .ttl-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #a3e635;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    .ttl-clock.expired {
+      color: var(--danger);
+    }
+
+    .ttl-track {
+      background: #17171d;
+      height: 5px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ttl-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #76b900, #a3e635);
+      border-radius: 999px;
+      transition: width 1s linear;
+    }
+
+    /* Action Button */
+    .btn-main {
+      position: relative;
+      width: 100%;
+      height: 48px;
+      background: var(--ink);
+      color: #09090b;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.12);
+      transition:
+        transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 0.2s ease,
+        box-shadow 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .btn-main::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      transform: skewX(-20deg);
+      animation: btnSheen 4.2s ease-in-out infinite;
+    }
+
+    .btn-main:hover:not(:disabled) {
+      background: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-main:active:not(:disabled) {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .btn-main:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-main:disabled {
+      background: #17171d;
+      color: var(--muted);
+      border-color: var(--border);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-main:disabled::before {
+      display: none;
+    }
+
+    .btn-main.copied {
+      background: var(--accent);
+      color: #070a02;
+      box-shadow: 0 8px 24px rgba(118, 185, 0, 0.35);
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* Keyframes */
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, 22px) scale(1.08); }
+    }
+
+    @keyframes topBeam {
+      0% { left: -60%; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 110%; opacity: 0; }
+    }
+
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(118, 185, 0, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(118, 185, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(118, 185, 0, 0); }
+    }
+
+    @keyframes barShimmer {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(240%); }
+    }
+
+    @keyframes btnSheen {
+      0%, 65% { left: -100%; }
+      100% { left: 160%; }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popReveal {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shakeIn {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 22px 18px;
+      }
+      .hdr {
+        flex-wrap: wrap;
+      }
+      .key-out {
+        font-size: 15px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="hdr">
-      <h1>NYXCORE <span style="color:#71717a;font-weight:400;">Key Portal</span></h1>
-      <span>8H ACCESS</span>
-    </div>
-
-    <!-- วางสคริปต์โฆษณาแบนเนอร์ที่ 1 ตรงนี้ -->
-    <div class="ad-box">พื้นที่แบนเนอร์โฆษณาที่ 1</div>
-
-    <p class="desc">กดปุ่มด้านล่างและรอครบ 10 วินาทีเพื่อรับรหัส Access Key ใช้งานฟรี 8 ชั่วโมงเต็ม</p>
-    <div id="barWrap" class="bar-wrap"><div id="barFill" class="bar-fill"></div></div>
-    <div id="errBox" class="err-txt"></div>
-    <div id="keyOut" class="key-out"></div>
-    <button id="actionBtn" onclick="handleAction()">รับ Access Key ฟรี (8 ชั่วโมง)</button>
-
-    <!-- วางสคริปต์โฆษณาแบนเนอร์ที่ 2 ตรงนี้ -->
-    <div class="ad-box">พื้นที่แบนเนอร์โฆษณาที่ 2</div>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
   </div>
+
+  <main class="shell">
+    <section id="portalCard" class="card">
+      <header class="hdr">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>NYXCORE <span>Key Portal</span></h1>
+          </div>
+        </div>
+        <div class="badge">
+          <span class="badge-dot"></span>
+          <span>8H ACCESS</span>
+        </div>
+      </header>
+
+      <!-- วางสคริปต์โฆษณาแบนเนอร์ที่ 1 ตรงนี้ -->
+      <div class="ad-box">พื้นที่แบนเนอร์โฆษณาที่ 1</div>
+
+      <div class="status-panel">
+        <p id="descText" class="desc">กดปุ่มด้านล่างและรอครบ 10 วินาทีเพื่อรับรหัส Access Key ใช้งานฟรี 8 ชั่วโมงเต็ม</p>
+
+        <div id="progressSection" class="progress-section">
+          <div class="progress-meta">
+            <span id="stepLabel">VERIFYING SESSION</span>
+            <strong id="pctLabel">0%</strong>
+          </div>
+          <div class="bar-wrap">
+            <div id="barFill" class="bar-fill"></div>
+          </div>
+        </div>
+
+        <div id="errBox" class="err-txt" role="alert"></div>
+
+        <div id="keyWrap" class="key-wrap">
+          <div class="key-label">
+            <span>ACCESS KEY</span>
+            <span id="keyStateBadge" class="ready">ACTIVE · 8 HOURS</span>
+          </div>
+          <div id="keyOut" class="key-out" onclick="copyKey()" title="แตะเพื่อคัดลอกคีย์"></div>
+          <div class="ttl-box">
+            <div class="ttl-meta">
+              <span>เวลาใช้งานคงเหลือ</span>
+              <span id="ttlClock" class="ttl-clock">08:00:00</span>
+            </div>
+            <div class="ttl-track">
+              <div id="ttlFill" class="ttl-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="actionBtn" class="btn-main" type="button" onclick="handleAction()">
+        <span>รับ Access Key ฟรี (8 ชั่วโมง)</span>
+      </button>
+
+      <!-- วางสคริปต์โฆษณาแบนเนอร์ที่ 2 ตรงนี้ -->
+      <div class="ad-box">พื้นที่แบนเนอร์โฆษณาที่ 2</div>
+    </section>
+  </main>
 
   <script>
     const WORKER_API = "https://nyxcore-auth.chxngth369.workers.dev";
+    const KEY_TTL_SECONDS = 8 * 3600;
+    const STORAGE_KEY = "nyxcore_portal_8h_session";
     let issuedKey = "";
+    let issuedExpiresAt = 0;
+    let activeTimer = null;
+    let ttlTimer = null;
+
+    function setBtnContent(htmlText) {
+      document.getElementById("actionBtn").innerHTML = htmlText;
+    }
+
+    function formatHMS(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const hrs = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const secs = String(s % 60).padStart(2, "0");
+      return `${hrs}:${mins}:${secs}`;
+    }
+
+    function computeExpiryTimestamp(keyStr) {
+      const parts = String(keyStr || "").trim().split("-");
+      if (parts.length === 3 && parts[0] === "NYX") {
+        const parsedHex = parseInt(parts[1], 16);
+        if (!Number.isNaN(parsedHex) && parsedHex > 10000000) {
+          return (parsedHex + 480) * 60000;
+        }
+      }
+      return Date.now() + KEY_TTL_SECONDS * 1000;
+    }
+
+    function saveSession(keyStr, expiresAt) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ key: keyStr, expiresAt }));
+      } catch (_) {}
+    }
+
+    function clearSavedSession() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    function updateTtlDisplay() {
+      const clockEl = document.getElementById("ttlClock");
+      const fillEl = document.getElementById("ttlFill");
+      const stateBadge = document.getElementById("keyStateBadge");
+      const card = document.getElementById("portalCard");
+      const remainingSec = Math.max(0, Math.ceil((issuedExpiresAt - Date.now()) / 1000));
+      const pct = Math.min(100, Math.max(0, (remainingSec / KEY_TTL_SECONDS) * 100));
+
+      clockEl.textContent = formatHMS(remainingSec);
+      fillEl.style.width = pct.toFixed(2) + "%";
+
+      if (remainingSec <= 0) {
+        if (ttlTimer) {
+          clearInterval(ttlTimer);
+          ttlTimer = null;
+        }
+        issuedKey = "";
+        issuedExpiresAt = 0;
+        clearSavedSession();
+        clockEl.classList.add("expired");
+        stateBadge.textContent = "EXPIRED";
+        stateBadge.style.color = "var(--danger)";
+        card.classList.remove("unlocked");
+        document.getElementById("descText").textContent = "รหัส Access Key เดิมครบกำหนด 8 ชั่วโมงแล้ว กดปุ่มด้านล่างเพื่อรับคีย์ใหม่ได้ทันที";
+        setBtnContent("<span>รับ Access Key ใหม่ฟรี (8 ชั่วโมง)</span>");
+      }
+    }
+
+    function showIssuedKey(keyStr, expiresAt) {
+      issuedKey = keyStr;
+      issuedExpiresAt = expiresAt;
+
+      const card = document.getElementById("portalCard");
+      const keyWrap = document.getElementById("keyWrap");
+      const keyOut = document.getElementById("keyOut");
+      const clockEl = document.getElementById("ttlClock");
+      const stateBadge = document.getElementById("keyStateBadge");
+
+      clockEl.classList.remove("expired");
+      stateBadge.textContent = "ACTIVE · 8 HOURS";
+      stateBadge.style.color = "#a3e635";
+
+      document.getElementById("progressSection").style.display = "none";
+      keyOut.textContent = issuedKey;
+      keyWrap.style.display = "block";
+      card.classList.add("unlocked");
+      document.getElementById("descText").textContent = "ออกรหัส Access Key สำเร็จ! คัดลอกรหัสด้านล่างไปปลดล็อกหน้าเว็บเรนเดอร์ได้ทันที";
+
+      const btn = document.getElementById("actionBtn");
+      btn.disabled = false;
+      setBtnContent("<span>แตะเพื่อคัดลอก Access Key</span>");
+
+      if (ttlTimer) clearInterval(ttlTimer);
+      updateTtlDisplay();
+      ttlTimer = setInterval(updateTtlDisplay, 1000);
+    }
+
+    async function copyKey() {
+      if (!issuedKey) return;
+      const btn = document.getElementById("actionBtn");
+      try {
+        await navigator.clipboard.writeText(issuedKey);
+      } catch (_) {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById("keyOut"));
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        document.execCommand("copy");
+      }
+      btn.classList.add("copied");
+      setBtnContent("<span>คัดลอกสำเร็จ! กลับไปวางในแอปได้เลย</span>");
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        if (issuedKey) {
+          setBtnContent("<span>แตะเพื่อคัดลอก Access Key อีกครั้ง</span>");
+        }
+      }, 2400);
+    }
 
     async function handleAction() {
       const btn = document.getElementById("actionBtn");
       const errBox = document.getElementById("errBox");
-      const barWrap = document.getElementById("barWrap");
+      const progressSection = document.getElementById("progressSection");
       const barFill = document.getElementById("barFill");
+      const pctLabel = document.getElementById("pctLabel");
+      const stepLabel = document.getElementById("stepLabel");
+
       errBox.style.display = "none";
 
-      if (issuedKey) {
-        await navigator.clipboard.writeText(issuedKey);
-        btn.textContent = "คัดลอกสำเร็จ! กลับไปวางในแอปได้เลย";
+      if (issuedKey && issuedExpiresAt > Date.now()) {
+        await copyKey();
         return;
       }
+
+      if (activeTimer) {
+        clearInterval(activeTimer);
+        activeTimer = null;
+      }
+
       try {
+        document.getElementById("keyWrap").style.display = "none";
         btn.disabled = true;
-        btn.textContent = "กำลังเชื่อมต่อเซิร์ฟเวอร์...";
+        setBtnContent('<span class="spinner"></span><span>กำลังเชื่อมต่อเซิร์ฟเวอร์...</span>');
+
         const resp = await fetch(`${WORKER_API}/start`, { cache: "no-store" });
         const startData = await resp.json();
         if (!startData.ok) throw new Error("เริ่มจับเวลาไม่สำเร็จ");
 
         const total = startData.wait || 10;
         let left = total;
-        barWrap.style.display = "block";
-        barFill.style.width = "0%";
 
-        const timer = setInterval(async () => {
+        progressSection.style.display = "block";
+        barFill.style.width = "0%";
+        pctLabel.textContent = "0%";
+        stepLabel.textContent = "VERIFYING AD VIEW";
+        setBtnContent(`<span class="spinner"></span><span>กำลังยืนยันโฆษณา... รออีก ${left} วินาที</span>`);
+
+        activeTimer = setInterval(async () => {
           left--;
-          barFill.style.width = Math.min(100, ((total - left) / total) * 100) + "%";
+          const pct = Math.min(100, Math.round(((total - left) / total) * 100));
+          barFill.style.width = pct + "%";
+          pctLabel.textContent = pct + "%";
+
           if (left > 0) {
-            btn.textContent = `กำลังยืนยันโฆษณา... รออีก ${left} วินาที`;
+            setBtnContent(`<span class="spinner"></span><span>กำลังยืนยันโฆษณา... รออีก ${left} วินาที</span>`);
           } else {
-            clearInterval(timer);
-            btn.textContent = "กำลังออกรหัสคีย์...";
-            const claimData = await (await fetch(`${WORKER_API}/claim?ticket=${encodeURIComponent(startData.ticket)}`, { cache: "no-store" })).json();
-            if (!claimData.ok) {
-              errBox.textContent = claimData.error || "รับคีย์ไม่สำเร็จ";
+            clearInterval(activeTimer);
+            activeTimer = null;
+            stepLabel.textContent = "GENERATING 8H KEY";
+            setBtnContent('<span class="spinner"></span><span>กำลังออกรหัสคีย์...</span>');
+
+            try {
+              const claimResp = await fetch(`${WORKER_API}/claim?ticket=${encodeURIComponent(startData.ticket)}`, { cache: "no-store" });
+              const claimData = await claimResp.json();
+
+              if (!claimData.ok) {
+                errBox.textContent = claimData.error || "รับคีย์ไม่สำเร็จ";
+                errBox.style.display = "block";
+                progressSection.style.display = "none";
+                btn.disabled = false;
+                setBtnContent("<span>ลองกดใหม่อีกครั้ง</span>");
+                return;
+              }
+
+              const expiresAt = computeExpiryTimestamp(claimData.key);
+              saveSession(claimData.key, expiresAt);
+              showIssuedKey(claimData.key, expiresAt);
+            } catch (claimErr) {
+              errBox.textContent = claimErr.message || "ออกรหัสคีย์ไม่สำเร็จ กรุณาลองใหม่";
               errBox.style.display = "block";
+              progressSection.style.display = "none";
               btn.disabled = false;
-              btn.textContent = "ลองกดใหม่อีกครั้ง";
-              return;
+              setBtnContent("<span>ลองกดใหม่อีกครั้ง</span>");
             }
-            issuedKey = claimData.key;
-            const keyOut = document.getElementById("keyOut");
-            keyOut.style.display = "block";
-            keyOut.textContent = issuedKey;
-            barWrap.style.display = "none";
-            btn.disabled = false;
-            btn.textContent = "แตะเพื่อคัดลอก Access Key";
           }
         }, 1000);
       } catch (e) {
         errBox.textContent = e.message || "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้";
         errBox.style.display = "block";
+        progressSection.style.display = "none";
         btn.disabled = false;
-        btn.textContent = "รับ Access Key ฟรี (8 ชั่วโมง)";
+        setBtnContent("<span>รับ Access Key ฟรี (8 ชั่วโมง)</span>");
       }
     }
+
+    (function restoreSavedKey() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.key && parsed.expiresAt > Date.now()) {
+          showIssuedKey(parsed.key, parsed.expiresAt);
+        } else {
+          clearSavedSession();
+        }
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>
