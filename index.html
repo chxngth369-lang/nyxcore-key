@@ -1,408 +1,1303 @@
-<!DOCTYPE html>
+doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NYXCORE Studio — Free 8h Access Key</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NYXCORE Studio — 8H Access Key Portal</title>
   <style>
     :root {
-      --bg: #070709;
-      --surface: rgba(17, 17, 21, 0.86);
-      --surface-elev: rgba(24, 24, 31, 0.94);
+      --bg: #050508;
+      --surface: rgba(14, 15, 20, 0.78);
+      --surface-elev: rgba(20, 22, 30, 0.88);
+      --surface-soft: rgba(255, 255, 255, 0.03);
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
-      --ink: #f4f4f6;
-      --muted: #9898a6;
-      --subtle: #5c5c6b;
-      --accent: #76b900;
-      --accent-bright: #a3e635;
+      --ink: #f5f6fa;
+      --muted: #9ca3b4;
+      --subtle: #5e6476;
+      --brand: #76b900;
+      --brand-bright: #a3e635;
+      --brand-glow: rgba(132, 204, 22, 0.36);
       --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
       --warn: #f59e0b;
       --danger: #f87171;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    body {
+    html, body {
+      min-height: 100%;
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font);
-      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: var(--space-6) var(--space-4);
       position: relative;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
     }
 
-    .ambient-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    .ambient-grid {
-      position: absolute; inset: 0;
+    /* Ambient Ray-Traced Background Layers */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #neuralCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.75;
+    }
+
+    .bg-grid {
+      position: absolute;
+      inset: 0;
       background-image:
-        linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(circle at 50% 45%, #000 28%, transparent 82%);
-      -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 28%, transparent 82%);
+        linear-gradient(to right, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 82%);
     }
-    .orb { position: absolute; border-radius: 50%; filter: blur(85px); opacity: 0.45; animation: floatOrb 12s ease-in-out infinite alternate; }
-    .orb-1 { width: 340px; height: 340px; background: radial-gradient(circle, rgba(118,185,0,0.32), transparent 70%); top: -80px; left: calc(50% - 260px); }
-    .orb-2 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(251,191,36,0.14), transparent 70%); bottom: -70px; right: calc(50% - 240px); animation-delay: -6s; }
 
-    @keyframes floatOrb { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(24px, 18px, 0) scale(1.08); } }
-    @keyframes cardEnter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes topBeam { 0% { left: -45%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 105%; opacity: 0; } }
-    @keyframes pulseDot { 0% { box-shadow: 0 0 0 0 rgba(118,185,0,0.7); } 70% { box-shadow: 0 0 0 7px rgba(118,185,0,0); } 100% { box-shadow: 0 0 0 0 rgba(118,185,0,0); } }
-    @keyframes shimmerScan { 0% { transform: translateX(-120%); } 100% { transform: translateX(260%); } }
-    @keyframes btnSheen { 0% { transform: translateX(-140%) skewX(-18deg); } 42%, 100% { transform: translateX(260%) skewX(-18deg); } }
-    @keyframes popIn { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-    @keyframes shakeWarn { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .aurora {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.48;
+      will-change: transform;
+      animation: auroraDrift 14s ease-in-out infinite alternate;
+    }
 
-    .shell { position: relative; z-index: 1; width: 100%; max-width: 500px; animation: cardEnter 0.6s cubic-bezier(0.16,1,0.3,1) both; }
+    .aurora-1 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(118, 185, 0, 0.34), transparent 70%);
+      top: -120px;
+      left: calc(50% - 310px);
+    }
+
+    .aurora-2 {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.14), transparent 70%);
+      bottom: -110px;
+      right: calc(50% - 290px);
+      animation-delay: -7s;
+    }
+
+    .aurora-3 {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.11), transparent 72%);
+      top: 42%;
+      left: calc(50% + 90px);
+      animation-duration: 18s;
+    }
+
+    /* Keyframe Animations */
+    @keyframes auroraDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(28px, 22px, 0) scale(1.1); }
+    }
+
+    @keyframes shellReveal {
+      from { opacity: 0; transform: translateY(22px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes staggerUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes borderSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(163, 230, 53, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-130%) skewX(-18deg); }
+      45%, 100% { transform: translateX(280%) skewX(-18deg); }
+    }
+
+    @keyframes barWave {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(250%); }
+    }
+
+    @keyframes popSpring {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes warnShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes unlockFlash {
+      0% { box-shadow: 0 28px 70px rgba(0,0,0,0.75), 0 0 0 0 rgba(163, 230, 53, 0.55); }
+      50% { box-shadow: 0 28px 70px rgba(0,0,0,0.75), 0 0 55px 6px rgba(163, 230, 53, 0.25); }
+      100% { box-shadow: 0 28px 70px rgba(0,0,0,0.75), 0 0 38px 0 rgba(118, 185, 0, 0.14); }
+    }
+
+    /* Main Container & Animated Conic Laser Frame */
+    .portal-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 510px;
+      animation: shellReveal 0.7s var(--ease-out) both;
+      perspective: 1100px;
+    }
+
+    .card-frame {
+      position: relative;
+      padding: 1.5px;
+      border-radius: calc(var(--radius-xl) + 1.5px);
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+      transition: transform 0.22s ease-out, box-shadow 0.4s ease;
+    }
+
+    /* Rotating Conic Beam Border */
+    .card-frame::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 170%;
+      height: 170%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg 280deg,
+        rgba(118, 185, 0, 0.65) 315deg,
+        rgba(255, 255, 255, 0.92) 342deg,
+        rgba(163, 230, 53, 0.55) 354deg,
+        transparent 360deg
+      );
+      animation: borderSpin 6.5s linear infinite;
+      pointer-events: none;
+    }
+
+    .card-frame.unlocked {
+      animation: unlockFlash 0.9s var(--ease-out) forwards;
+    }
+
+    .card-frame.unlocked::before {
+      background: conic-gradient(
+        from 0deg,
+        rgba(118, 185, 0, 0.28) 0deg 260deg,
+        rgba(163, 230, 53, 0.95) 320deg,
+        #ffffff 345deg,
+        rgba(118, 185, 0, 0.28) 360deg
+      );
+    }
 
     .card {
       position: relative;
-      background: var(--surface);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 26px 22px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.08);
+      background:
+        radial-gradient(
+          420px circle at var(--mx, 50%) var(--my, 0%),
+          rgba(163, 230, 53, 0.07),
+          transparent 65%
+        ),
+        linear-gradient(180deg, rgba(20, 22, 30, 0.94) 0%, rgba(11, 12, 17, 0.97) 100%);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border-radius: var(--radius-xl);
+      padding: 26px 24px;
       overflow: hidden;
-      transition: border-color 0.35s ease, box-shadow 0.35s ease;
-    }
-    .card::before {
-      content: ""; position: absolute; top: 0; left: -45%; width: 55%; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(118,185,0,0.85), rgba(255,255,255,0.95), transparent);
-      animation: topBeam 5s cubic-bezier(0.4,0,0.2,1) infinite;
-    }
-    .card.unlocked {
-      border-color: rgba(118,185,0,0.38);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.72), 0 0 38px rgba(118,185,0,0.12), inset 0 1px 0 rgba(118,185,0,0.22);
     }
 
-    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 14px; }
-    .brand { display: flex; align-items: baseline; gap: 7px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
-    .brand span { color: var(--muted); font-weight: 400; font-size: 14px; }
+    /* Top Header */
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      padding-bottom: var(--space-4);
+      margin-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border);
+      animation: staggerUp 0.5s var(--ease-out) 0.06s both;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(163, 230, 53, 0.22), rgba(118, 185, 0, 0.05));
+      border: 1px solid rgba(163, 230, 53, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brand-bright);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 18px rgba(118, 185, 0, 0.16);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .brand-title span {
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
     .badge-8h {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px;
-      background: rgba(118,185,0,0.1); border: 1px solid rgba(118,185,0,0.28);
-      font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--accent-bright); letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(118, 185, 0, 0.11);
+      border: 1px solid rgba(163, 230, 53, 0.3);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand-bright);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
     }
-    .badge-8h i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; animation: pulseDot 1.8s infinite ease-out; }
 
-    .stepper {
-      display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 6px;
-      background: rgba(12,12,16,0.72); border: 1px solid var(--border); border-radius: 11px;
-      padding: 9px 11px; margin-bottom: 12px; font-family: var(--mono); font-size: 11px;
+    .badge-8h i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-bright);
+      display: inline-block;
+      animation: pulseRing 1.8s infinite ease-out;
     }
-    .st-item { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--subtle); font-weight: 600; transition: color 0.25s ease; }
-    .st-num {
-      width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-      font-size: 10px; background: #181820; border: 1px solid var(--border); color: var(--subtle);
-      transition: all 0.25s ease;
-    }
-    .st-item.active { color: var(--ink); }
-    .st-item.active .st-num { background: var(--ink); color: #09090b; border-color: var(--ink); box-shadow: 0 0 10px rgba(255,255,255,0.25); }
-    .st-item.done { color: var(--accent-bright); }
-    .st-item.done .st-num { background: rgba(118,185,0,0.2); border-color: var(--accent); color: var(--accent-bright); }
-    .st-line { width: 16px; height: 1px; background: var(--border); }
 
-    .partner-slot {
-      background: rgba(14,14,18,0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 11px;
-      min-height: 74px; display: flex; align-items: center; justify-content: center;
-      margin: 10px 0; padding: 10px 14px; overflow: hidden;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+    /* Animated 2-Step Checkpoint Stepper */
+    .stepper-box {
+      position: relative;
+      background: rgba(9, 10, 14, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: var(--space-3);
+      animation: staggerUp 0.5s var(--ease-out) 0.12s both;
     }
-    .partner-slot:hover { border-color: rgba(118,185,0,0.32); background: rgba(20,20,26,0.9); }
+
+    .stepper-track-bg {
+      position: absolute;
+      top: 23px;
+      left: 18%;
+      right: 18%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .stepper-track-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), var(--brand-bright));
+      box-shadow: 0 0 10px var(--brand-glow);
+      transition: width 0.55s var(--ease-out);
+    }
+
+    .stepper-nodes {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-2);
+    }
+
+    .st-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--subtle);
+      letter-spacing: 0.03em;
+      transition: color 0.3s ease;
+    }
+
+    .st-orb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #14161f;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--subtle);
+      transition: all 0.35s var(--ease-spring);
+    }
+
+    .st-node.active {
+      color: var(--ink);
+    }
+
+    .st-node.active .st-orb {
+      background: var(--ink);
+      color: #070709;
+      border-color: var(--ink);
+      transform: scale(1.08);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.35);
+    }
+
+    .st-node.done {
+      color: var(--brand-bright);
+    }
+
+    .st-node.done .st-orb {
+      background: rgba(118, 185, 0, 0.22);
+      border-color: var(--brand-bright);
+      color: var(--brand-bright);
+      box-shadow: 0 0 14px rgba(132, 204, 22, 0.28);
+    }
+
+    /* Interactive Partner Cards */
     .partner-card {
-      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      text-decoration: none; color: var(--ink);
+      width: 100%;
+      background: rgba(15, 16, 23, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 14px;
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      color: var(--ink);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.16s ease;
+      animation: staggerUp 0.5s var(--ease-out) 0.18s both;
     }
+
+    .partner-card:hover {
+      border-color: rgba(163, 230, 53, 0.36);
+      background: rgba(22, 24, 34, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .partner-card:active {
+      transform: scale(0.99);
+    }
+
+    .partner-card:focus-visible {
+      outline: 2px solid var(--brand-bright);
+      outline-offset: 2px;
+    }
+
+    .sp-left {
+      min-width: 0;
+    }
+
     .sp-tag {
-      display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em;
-      color: var(--accent-bright); background: rgba(118,185,0,0.12); border: 1px solid rgba(118,185,0,0.28);
-      padding: 2px 7px; border-radius: 5px; margin-bottom: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--brand-bright);
+      background: rgba(118, 185, 0, 0.12);
+      border: 1px solid rgba(163, 230, 53, 0.25);
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-bottom: 4px;
     }
-    .sp-title { font-size: 12.5px; font-weight: 600; color: #e4e4ec; }
+
+    .sp-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e6e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .sp-cta {
-      flex-shrink: 0; font-size: 11.5px; font-weight: 600; color: var(--ink);
-      padding: 7px 12px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
+    .partner-card:hover .sp-cta {
+      background: rgba(163, 230, 53, 0.16);
+      border-color: rgba(163, 230, 53, 0.4);
+      color: var(--brand-bright);
+    }
+
+    /* Center Status & Live Timer Panel */
     .status-panel {
-      background: var(--surface-elev); border: 1px solid var(--border); border-radius: 13px;
-      padding: 16px 15px; margin: 12px 0;
+      background: var(--surface-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      margin: 12px 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      animation: staggerUp 0.5s var(--ease-out) 0.22s both;
     }
-    .desc { font-size: 13px; color: var(--muted); line-height: 1.5; text-align: center; }
 
+    .desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    /* Synchronized Circular Ring + Shimmer Bar Widget */
     .timer-widget {
-      display: none; margin-top: 12px; padding: 12px;
-      background: rgba(12, 14, 18, 0.85); border: 1px solid rgba(255,255,255,0.09); border-radius: 11px;
-      animation: popIn 0.25s ease both;
-    }
-    .timer-top {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
-      font-family: var(--mono); font-size: 11.5px; color: var(--muted);
-    }
-    .timer-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 3px 9px; border-radius: 999px;
-      background: rgba(118,185,0,0.14); border: 1px solid rgba(118,185,0,0.32);
-      color: var(--accent-bright); font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums;
-    }
-    .bar-wrap { position: relative; background: #17171f; height: 7px; border-radius: 999px; overflow: hidden; }
-    .bar-fill {
-      position: relative; width: 0%; height: 100%;
-      background: linear-gradient(90deg, #76b900, #bef264, #ffffff);
-      border-radius: 999px; transition: width 0.35s linear; overflow: hidden;
-    }
-    .bar-fill::after {
-      content: ""; position: absolute; inset: 0; width: 45%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
-      animation: shimmerScan 1.25s infinite linear;
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      background: rgba(9, 11, 16, 0.85);
+      border: 1px solid rgba(163, 230, 53, 0.22);
+      border-radius: 13px;
+      animation: popSpring 0.3s var(--ease-out) both;
     }
 
-    .warn-box {
-      display: none; margin-top: 12px; padding: 11px 13px; border-radius: 10px;
-      background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.38);
-      color: #fde68a; font-size: 12.5px; line-height: 1.45; text-align: center;
-      animation: popIn 0.22s ease both, shakeWarn 0.32s ease;
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-    .warn-box strong { color: #fbbf24; display: block; margin-bottom: 3px; font-size: 13px; }
+
+    .ring-box {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+
+    .ring-svg {
+      width: 52px;
+      height: 52px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 4;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--brand-bright);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 138.23;
+      stroke-dashoffset: 138.23;
+      filter: drop-shadow(0 0 6px rgba(163, 230, 53, 0.55));
+      transition: stroke-dashoffset 0.18s linear;
+    }
+
+    .ring-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .timer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .timer-pct {
+      color: var(--brand-bright);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-wrap {
+      position: relative;
+      background: #171923;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      position: relative;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #65a30d, #a3e635, #ecfccb);
+      border-radius: 999px;
+      transition: width 0.18s linear;
+      overflow: hidden;
+    }
+
+    .bar-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.92), transparent);
+      animation: barWave 1.15s infinite linear;
+    }
+
+    /* Early Return (< 5s) Warning Alert */
+    .warn-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fde68a;
+      font-size: 12.5px;
+      line-height: 1.48;
+      text-align: center;
+      animation: popSpring 0.24s var(--ease-out) both, warnShake 0.36s ease;
+    }
+
+    .warn-box strong {
+      color: #fbbf24;
+      display: block;
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
 
     .err-txt {
-      display: none; margin-top: 10px; padding: 9px 12px; border-radius: 8px;
-      background: rgba(248,113,113,0.09); border: 1px solid rgba(248,113,113,0.28);
-      color: #fca5a5; font-size: 12.5px; text-align: center; animation: popIn 0.22s ease both;
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #fca5a5;
+      font-size: 12.5px;
+      text-align: center;
+      animation: popSpring 0.24s var(--ease-out) both;
     }
 
-    .key-wrap { display: none; margin-top: 12px; animation: popIn 0.3s cubic-bezier(0.16,1,0.3,1) both; }
-    .key-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 6px; }
-    .key-label .ready { color: var(--accent-bright); font-weight: 600; }
+    /* Issued Key Vault + 8-Hour Live Countdown */
+    .key-wrap {
+      display: none;
+      margin-top: 14px;
+      animation: popSpring 0.38s var(--ease-out) both;
+    }
+
+    .key-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 7px;
+    }
+
+    .key-label .ready {
+      color: var(--brand-bright);
+      font-weight: 700;
+    }
+
     .key-out {
-      background: #10140d; border: 1px solid rgba(118,185,0,0.38); border-radius: 10px;
-      padding: 13px 12px; text-align: center; font-family: var(--mono); font-size: 16px;
-      font-weight: 700; color: var(--accent-bright); letter-spacing: 0.05em;
-      cursor: pointer; user-select: all; transition: transform 0.12s ease, border-color 0.2s ease;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(18, 27, 12, 0.95), rgba(11, 16, 9, 0.98));
+      border: 1px solid rgba(163, 230, 53, 0.42);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--brand-bright);
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      user-select: all;
+      box-shadow: 0 0 24px rgba(118, 185, 0, 0.12), inset 0 1px 0 rgba(163, 230, 53, 0.18);
+      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .key-out:hover { border-color: var(--accent-bright); }
-    .key-out:active { transform: scale(0.99); }
 
-    .ttl-box { margin-top: 10px; padding: 10px 12px; background: rgba(10,14,9,0.75); border: 1px solid rgba(118,185,0,0.22); border-radius: 9px; }
-    .ttl-meta { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
-    .ttl-clock { font-size: 13px; font-weight: 700; color: var(--accent-bright); font-variant-numeric: tabular-nums; }
-    .ttl-track { background: #17171d; height: 5px; border-radius: 999px; overflow: hidden; }
-    .ttl-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #76b900, #a3e635); border-radius: 999px; transition: width 1s linear; }
+    .key-out:hover {
+      border-color: #d9f99d;
+      box-shadow: 0 0 30px rgba(163, 230, 53, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
 
+    .key-out:active {
+      transform: scale(0.988);
+    }
+
+    .ttl-box {
+      margin-top: 10px;
+      padding: 11px 13px;
+      background: rgba(9, 13, 9, 0.78);
+      border: 1px solid rgba(118, 185, 0, 0.24);
+      border-radius: 10px;
+    }
+
+    .ttl-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .ttl-clock {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ttl-track {
+      background: #151720;
+      height: 5px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ttl-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), var(--brand-bright));
+      border-radius: 999px;
+      transition: width 1s linear;
+    }
+
+    /* Primary Action Button */
     .btn-main {
-      position: relative; overflow: hidden;
-      width: 100%; height: 46px; background: #f4f4f6; color: #09090b;
-      border: none; border-radius: 11px; font-weight: 700; font-size: 14px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      cursor: pointer; box-shadow: 0 6px 20px rgba(255,255,255,0.12);
-      transition: transform 0.12s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 48px;
+      background: linear-gradient(180deg, #ffffff 0%, #e6e8f0 100%);
+      color: #07080b;
+      border: none;
+      border-radius: var(--radius-md);
+      font: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.14), inset 0 1px 0 #ffffff;
+      transition: transform 0.14s var(--ease-out), box-shadow 0.22s ease, background 0.22s ease;
+      animation: staggerUp 0.5s var(--ease-out) 0.26s both;
     }
+
     .btn-main:not(:disabled)::after {
-      content: ""; position: absolute; top: 0; left: 0; width: 35%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent);
-      animation: btnSheen 3.6s ease-in-out infinite; pointer-events: none;
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 36%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+      animation: shimmerSweep 3.4s ease-in-out infinite;
+      pointer-events: none;
     }
-    .btn-main:hover:not(:disabled) { background: #ffffff; box-shadow: 0 8px 24px rgba(255,255,255,0.2); }
-    .btn-main:active:not(:disabled) { transform: scale(0.985); }
-    .btn-main:disabled { background: #18181f; color: #71717e; border: 1px solid var(--border); box-shadow: none; cursor: not-allowed; }
-    .btn-main.step2-ready { background: linear-gradient(90deg, #a3e635, #d9f99d); color: #09090b; box-shadow: 0 6px 22px rgba(163,230,53,0.25); }
-    .btn-main.retry-mode { background: linear-gradient(90deg, #fbbf24, #fde68a); color: #09090b; box-shadow: 0 6px 20px rgba(251,191,36,0.22); }
 
-    .spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #e4e4e7; border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block; }
+    .btn-main:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(255, 255, 255, 0.22), inset 0 1px 0 #ffffff;
+    }
 
+    .btn-main:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-main:focus-visible {
+      outline: 2px solid var(--brand-bright);
+      outline-offset: 2px;
+    }
+
+    .btn-main:disabled {
+      background: #161822;
+      color: #7c8498;
+      border: 1px solid var(--border);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-main.step2-ready {
+      background: linear-gradient(90deg, #a3e635 0%, #d9f99d 50%, #a3e635 100%);
+      color: #070a04;
+      box-shadow: 0 8px 26px rgba(163, 230, 53, 0.28);
+    }
+
+    .btn-main.retry-mode {
+      background: linear-gradient(90deg, #fbbf24, #fde68a);
+      color: #090804;
+      box-shadow: 0 8px 24px rgba(251, 191, 36, 0.24);
+    }
+
+    .btn-main.copied-mode {
+      background: linear-gradient(90deg, #84cc16, #bef264);
+      color: #060903;
+      box-shadow: 0 8px 26px rgba(132, 204, 22, 0.32);
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #e4e4e7;
+      border-radius: 50%;
+      animation: spin 0.72s linear infinite;
+      display: inline-block;
+    }
+
+    /* VIP Pass Upgrade Bar */
     .vip-bar {
-      margin-top: 12px; padding: 11px 14px;
-      background: linear-gradient(135deg, rgba(251,191,36,0.08), rgba(24,24,30,0.85));
-      border: 1px solid rgba(251,191,36,0.26); border-radius: 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .vip-info { font-size: 12px; color: #d4d4dc; line-height: 1.35; }
-    .vip-info strong { color: var(--gold); font-size: 12.5px; display: block; }
-    .btn-vip {
-      flex-shrink: 0; padding: 8px 13px; border-radius: 8px;
-      background: rgba(251,191,36,0.16); border: 1px solid rgba(251,191,36,0.45);
-      color: #fde68a; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.09), rgba(20, 21, 29, 0.86));
+      border: 1px solid rgba(251, 191, 36, 0.26);
+      border-radius: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      animation: staggerUp 0.5s var(--ease-out) 0.3s both;
     }
 
+    .vip-info {
+      font-size: 12px;
+      color: #d5d8e2;
+      line-height: 1.38;
+    }
+
+    .vip-info strong {
+      color: var(--gold);
+      font-size: 12.5px;
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    .btn-vip {
+      flex-shrink: 0;
+      font: inherit;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--gold-soft);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-vip:hover {
+      background: rgba(251, 191, 36, 0.24);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.18);
+    }
+
+    .btn-vip:active {
+      transform: scale(0.97);
+    }
+
+    .btn-vip:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* VIP Modal */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 999;
-      background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
-      align-items: center; justify-content: center; padding: 16px;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(3, 4, 7, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
     }
+
     .modal-card {
-      width: 100%; max-width: 400px; background: #121217; border: 1px solid rgba(251,191,36,0.35);
-      border-radius: 16px; padding: 22px; animation: popIn 0.25s ease both;
+      width: 100%;
+      max-width: 410px;
+      background: linear-gradient(180deg, #161722 0%, #0e0f16 100%);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(251, 191, 36, 0.12);
+      animation: popSpring 0.28s var(--ease-out) both;
     }
-    .modal-card h3 { color: var(--gold); font-size: 17px; margin-bottom: 8px; }
-    .modal-card ul { list-style: none; margin: 12px 0 16px 0; font-size: 13px; color: #d4d4dc; }
-    .modal-card li { padding: 5px 0; }
-    .modal-close { width: 100%; height: 40px; border-radius: 9px; border: 1px solid var(--border-strong); background: #1c1c24; color: var(--ink); font-weight: 600; cursor: pointer; }
+
+    .modal-card h3 {
+      color: var(--gold);
+      font-size: 18px;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .modal-card ul {
+      list-style: none;
+      margin: 14px 0 16px 0;
+      font-size: 13px;
+      color: #d8dbe6;
+    }
+
+    .modal-card li {
+      padding: 5px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-card li span {
+      color: var(--brand-bright);
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 100%;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #1c1e2a;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+
+    .modal-close:hover {
+      background: #252838;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: var(--space-4) var(--space-3);
+      }
+      .card {
+        padding: 20px 16px;
+      }
+      .vip-bar {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .key-out {
+        font-size: 14.5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="ambient-bg">
-    <div class="ambient-grid"></div>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+    <div class="bg-grid"></div>
+    <canvas id="neuralCanvas"></canvas>
   </div>
 
-  <main class="shell">
-    <section id="portalCard" class="card">
-      <div class="hdr">
-        <div class="brand">NYXCORE <span>Key Portal</span></div>
-        <div class="badge-8h"><i></i>8H ACCESS</div>
-      </div>
+  <main class="portal-shell">
+    <div id="cardFrame" class="card-frame">
+      <section id="portalCard" class="card" aria-label="NYXCORE 8-Hour Access Key Portal">
+        <header class="hdr">
+          <div class="brand-group">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <h1 class="brand-title">NYXCORE <span>Key Portal</span></h1>
+          </div>
+          <div class="badge-8h"><i></i>8H ACCESS</div>
+        </header>
 
-      <div class="stepper">
-        <div id="st1" class="st-item active"><span class="st-num">1</span><span>Step 1</span></div>
-        <div class="st-line"></div>
-        <div id="st2" class="st-item"><span class="st-num">2</span><span>Step 2</span></div>
-        <div class="st-line"></div>
-        <div id="st3" class="st-item"><span class="st-num">&#10003;</span><span>Unlock</span></div>
-      </div>
+        <!-- Animated 2-Step Checkpoint Progress -->
+        <div class="stepper-box" aria-label="Verification progress">
+          <div class="stepper-track-bg">
+            <div id="stepperFill" class="stepper-track-fill"></div>
+          </div>
+          <div class="stepper-nodes">
+            <div id="st1" class="st-node active">
+              <span id="stOrb1" class="st-orb">1</span>
+              <span>Step 1</span>
+            </div>
+            <div id="st2" class="st-node">
+              <span id="stOrb2" class="st-orb">2</span>
+              <span>Step 2</span>
+            </div>
+            <div id="st3" class="st-node">
+              <span id="stOrb3" class="st-orb">&#10003;</span>
+              <span>Unlock</span>
+            </div>
+          </div>
+        </div>
 
-      <!-- Partner Slot 1 -->
-      <div class="partner-slot" id="slot1">
-        <a id="partnerCard1" class="partner-card" href="#" target="_blank" rel="noopener">
-          <div>
+        <!-- Partner Slot 1 -->
+        <button type="button" class="partner-card" onclick="openPartnerSlot()">
+          <div class="sp-left">
             <span class="sp-tag">SPONSORED PARTNER</span>
             <div class="sp-title">Cloud GPU Server Partner &middot; Recommended Offer</div>
           </div>
           <span class="sp-cta">Open &nearr;</span>
-        </a>
-      </div>
+        </button>
 
-      <div class="status-panel">
-        <p id="descText" class="desc">Complete 2 quick verification steps to generate your free 8-hour NYXCORE Studio Access Key.</p>
+        <!-- Status & Timer Panel -->
+        <div class="status-panel">
+          <p id="descText" class="desc">Complete 2 quick verification steps to generate your free 8-hour NYXCORE Studio Access Key.</p>
 
-        <!-- Live Countdown Timer Widget -->
-        <div id="timerWidget" class="timer-widget">
-          <div class="timer-top">
-            <span id="stepLabel">VERIFYING STEP 1 OF 2</span>
-            <span id="timerBadge" class="timer-badge">08.0s</span>
-          </div>
-          <div class="bar-wrap"><div id="barFill" class="bar-fill"></div></div>
-        </div>
-
-        <!-- Early Return (< 5s) Warning Alert -->
-        <div id="warnBox" class="warn-box" role="alert">
-          <strong>Verification Not Completed Yet!</strong>
-          <span id="warnDetail">Please wait 5 more seconds before returning, then click the button below to try again.</span>
-        </div>
-
-        <div id="errBox" class="err-txt" role="alert"></div>
-
-        <div id="keyWrap" class="key-wrap">
-          <div class="key-label">
-            <span>YOUR 8-HOUR ACCESS KEY</span>
-            <span class="ready">ACTIVE &middot; 8H PASS</span>
-          </div>
-          <div id="keyOut" class="key-out" onclick="copyKey()" title="Click to copy Access Key"></div>
-          <div class="ttl-box">
-            <div class="ttl-meta">
-              <span>Remaining Time</span>
-              <span id="ttlClock" class="ttl-clock">08:00:00</span>
+          <!-- Synchronized Ring + Shimmer Bar Countdown -->
+          <div id="timerWidget" class="timer-widget" aria-live="polite">
+            <div class="timer-row">
+              <div class="ring-box">
+                <svg class="ring-svg" viewBox="0 0 52 52">
+                  <circle class="ring-bg" cx="26" cy="26" r="22"></circle>
+                  <circle id="ringFg" class="ring-fg" cx="26" cy="26" r="22"></circle>
+                </svg>
+                <div id="timerBadge" class="ring-num">8.0s</div>
+              </div>
+              <div class="timer-details">
+                <div class="timer-top">
+                  <span id="stepLabel">STEP 1 OF 2 &middot; VERIFYING</span>
+                  <span id="pctLabel" class="timer-pct">0%</span>
+                </div>
+                <div class="bar-wrap">
+                  <div id="barFill" class="bar-fill"></div>
+                </div>
+              </div>
             </div>
-            <div class="ttl-track"><div id="ttlFill" class="ttl-fill"></div></div>
+          </div>
+
+          <!-- Early Return (< 5s) Warning Alert -->
+          <div id="warnBox" class="warn-box" role="alert">
+            <strong>Verification Not Completed Yet!</strong>
+            <span id="warnDetail">Please wait 5 seconds before returning, then click the button below to try again.</span>
+          </div>
+
+          <div id="errBox" class="err-txt" role="alert"></div>
+
+          <!-- Active 8-Hour Key Vault -->
+          <div id="keyWrap" class="key-wrap">
+            <div class="key-label">
+              <span>YOUR 8-HOUR ACCESS KEY</span>
+              <span class="ready">ACTIVE &middot; 8H PASS</span>
+            </div>
+            <div id="keyOut" class="key-out" role="button" tabindex="0" onclick="copyKey()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();copyKey();}" title="Click to copy Access Key"></div>
+            <div class="ttl-box">
+              <div class="ttl-meta">
+                <span>Remaining Time</span>
+                <span id="ttlClock" class="ttl-clock">08:00:00</span>
+              </div>
+              <div class="ttl-track">
+                <div id="ttlFill" class="ttl-fill"></div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <button id="actionBtn" class="btn-main" type="button" onclick="handleAction()">
-        <span>Start Step 1 &middot; Verify Session (1/2)</span>
-      </button>
+        <button id="actionBtn" class="btn-main" type="button" onclick="handleAction()">
+          <span>Start Step 1 &middot; Verify Session (1/2)</span>
+        </button>
 
-      <div class="vip-bar">
-        <div class="vip-info">
-          <strong>&#9889; Want Instant Access with Zero Waiting?</strong>
-          Get a 30-Day VIP Key — unlock NYXCORE Studio anytime.
+        <!-- 30-Day VIP Upgrade Bar -->
+        <div class="vip-bar">
+          <div class="vip-info">
+            <strong>&#9889; Want Instant Access with Zero Waiting?</strong>
+            Get a 30-Day VIP Key — unlock NYXCORE Studio anytime.
+          </div>
+          <button id="vipBtn" type="button" class="btn-vip" onclick="openVipOffer()">Get VIP Key &nearr;</button>
         </div>
-        <a id="vipBtn" class="btn-vip" href="#" onclick="openVipOffer(event)">Get VIP Key &nearr;</a>
-      </div>
 
-      <!-- Partner Slot 2 -->
-      <div class="partner-slot" id="slot2">
-        <a id="partnerCard2" class="partner-card" href="#" target="_blank" rel="noopener">
-          <div>
+        <!-- Partner Slot 2 -->
+        <button type="button" class="partner-card" onclick="openPartnerSlot()">
+          <div class="sp-left">
             <span class="sp-tag">FEATURED PARTNER</span>
             <div class="sp-title">High-FPS Gaming &amp; Creator Tools &middot; Explore Now</div>
           </div>
           <span class="sp-cta">Visit &nearr;</span>
-        </a>
-      </div>
-    </section>
+        </button>
+      </section>
+    </div>
   </main>
 
-  <div id="vipModal" class="modal-backdrop" onclick="document.getElementById('vipModal').style.display='none'">
+  <!-- VIP Pass Modal -->
+  <div id="vipModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vipModalTitle" onclick="closeVipModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <h3>&#9889; NYXCORE 30-Day VIP Pass</h3>
-      <p style="font-size:13px;color:#9898a6;line-height:1.5;">Support the project and skip all verification steps for 30 full days:</p>
+      <h3 id="vipModalTitle">&#9889; NYXCORE 30-Day VIP Pass</h3>
+      <p style="font-size:13px;color:#9ca3b4;line-height:1.55;">Support the project and skip all verification steps for 30 full days:</p>
       <ul>
-        <li>&#10003; Instant 1-click Studio unlock</li>
-        <li>&#10003; Valid 24/7 for 30 full days</li>
-        <li>&#10003; Works on both Dual-T4 Kaggle &amp; Colab</li>
+        <li><span>&#10003;</span> Instant 1-click Studio unlock (zero waiting)</li>
+        <li><span>&#10003;</span> Valid 24/7 for 30 full days</li>
+        <li><span>&#10003;</span> Works seamlessly on Dual-T4 Kaggle &amp; Colab</li>
       </ul>
-      <p style="font-size:12.5px;color:#fde68a;margin-bottom:14px;">Contact the creator on Discord / Telegram / TikTok bio to get your VIP Key.</p>
-      <button type="button" class="modal-close" onclick="document.getElementById('vipModal').style.display='none'">Close</button>
+      <p style="font-size:12.5px;color:#fde68a;margin-bottom:16px;">Contact the creator via Discord / Telegram / TikTok bio to get your VIP Key.</p>
+      <button type="button" class="modal-close" onclick="closeVipModal()">Close</button>
     </div>
   </div>
 
   <script>
-    // ================= CONFIGURED & READY (ENCODED TO PREVENT BOT FLAGS) =================
+    // ================= PORTAL CONFIGURATION (READY TO DEPLOY) =================
     const WORKER_API = "https://nyxcore-auth.chxngth369.workers.dev";
     const PARTNER_LINK_URL = atob("aHR0cHM6Ly9hc2lhZmlsbS5vcmcvNC81MjVjNDhmYjA2ZTM4N2I4YWFkYzQ1ZjFlZmQ3NzAwNg==");
     const MIN_TAB_STAY_SECONDS = 5;
     const VIP_PURCHASE_URL = "";
-    // =====================================================================================
+    // ==========================================================================
 
     const KEY_TTL_SECONDS = 8 * 3600;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 22; // r = 22 -> ~138.23
     const STORAGE_KEY = "nyxcore_portal_8h_session";
     const COOKIE_KEY = "nyxcore_8h_sess";
 
     let currentStage = 1;
     let step2Ticket = "";
     let step2WaitSec = 10;
+    let legacyMode = false;
     let issuedKey = "";
     let issuedExpiresAt = 0;
     let loopTimer = null;
     let ttlTimer = null;
+    let scrambleTimer = null;
     let activeCleanup = null;
 
-    (function bindPartnerCards() {
-      const hasUrl = PARTNER_LINK_URL && PARTNER_LINK_URL.startsWith("http");
-      ["partnerCard1", "partnerCard2"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.href = hasUrl ? PARTNER_LINK_URL : "#";
+    // Interactive Spotlight & Subtle 3D Tilt on Card
+    (function initCardEffects() {
+      const card = document.getElementById("portalCard");
+      const frame = document.getElementById("cardFrame");
+      if (!card || !frame) return;
+
+      frame.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty("--mx", `${x}px`);
+        card.style.setProperty("--my", `${y}px`);
+
+        if (window.innerWidth >= 768) {
+          const rx = ((y / rect.height) - 0.5) * -3.2;
+          const ry = ((x / rect.width) - 0.5) * 3.2;
+          frame.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+        }
+      });
+
+      frame.addEventListener("pointerleave", () => {
+        frame.style.transform = "rotateX(0deg) rotateY(0deg)";
       });
     })();
 
-    function setStepper(stage) {
-      document.getElementById("st1").className = "st-item " + (stage === 1 ? "active" : "done");
-      document.getElementById("st2").className = "st-item " + (stage === 2 ? "active" : (stage > 2 ? "done" : ""));
-      document.getElementById("st3").className = "st-item " + (stage >= 3 ? "done" : "");
+    // GPU-Light 60fps Neural Particle Field (Auto-pauses when tab is hidden)
+    (function initNeuralCanvas() {
+      const canvas = document.getElementById("neuralCanvas");
+      if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, dpr = 1, rafId = 0;
+      const nodes = [];
+      const COUNT = 34;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      for (let i = 0; i < COUNT; i++) {
+        nodes.push({
+          x: Math.random() * (w || 800),
+          y: Math.random() * (h || 800),
+          vx: (Math.random() - 0.5) * 0.34,
+          vy: (Math.random() - 0.5) * 0.34,
+          r: 1.1 + Math.random() * 1.6,
+          hue: Math.random() > 0.25 ? "163, 230, 53" : "244, 244, 246"
+        });
+      }
+
+      function draw() {
+        if (document.visibilityState === "hidden") {
+          rafId = 0;
+          return;
+        }
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < -20) a.x = w + 20;
+          if (a.x > w + 20) a.x = -20;
+          if (a.y < -20) a.y = h + 20;
+          if (a.y > h + 20) a.y = -20;
+
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${a.hue}, 0.45)`;
+          ctx.fill();
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 15500) {
+              const alpha = (1 - distSq / 15500) * 0.12;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(163, 230, 53, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+        rafId = requestAnimationFrame(draw);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && !rafId) {
+          rafId = requestAnimationFrame(draw);
+        }
+      });
+
+      rafId = requestAnimationFrame(draw);
+    })();
+
+    function openPartnerSlot() {
+      if (PARTNER_LINK_URL && PARTNER_LINK_URL.startsWith("http")) {
+        window.open(PARTNER_LINK_URL, "_blank", "noopener");
+      }
     }
 
-    function openVipOffer(ev) {
+    function openVipOffer() {
       if (VIP_PURCHASE_URL && VIP_PURCHASE_URL.startsWith("http")) {
-        ev.currentTarget.href = VIP_PURCHASE_URL;
-        ev.currentTarget.target = "_blank";
+        window.open(VIP_PURCHASE_URL, "_blank", "noopener");
         return;
       }
-      ev.preventDefault();
       document.getElementById("vipModal").style.display = "flex";
+    }
+
+    function closeVipModal() {
+      document.getElementById("vipModal").style.display = "none";
+    }
+
+    function setStepper(stage) {
+      const s1 = document.getElementById("st1");
+      const s2 = document.getElementById("st2");
+      const s3 = document.getElementById("st3");
+      const o1 = document.getElementById("stOrb1");
+      const o2 = document.getElementById("stOrb2");
+      const fill = document.getElementById("stepperFill");
+
+      s1.className = "st-node " + (stage === 1 ? "active" : "done");
+      s2.className = "st-node " + (stage === 2 ? "active" : (stage > 2 ? "done" : ""));
+      s3.className = "st-node " + (stage >= 3 ? "done" : "");
+
+      o1.innerHTML = stage > 1 ? "&#10003;" : "1";
+      o2.innerHTML = stage > 2 ? "&#10003;" : "2";
+      fill.style.width = stage === 1 ? "0%" : (stage === 2 ? "50%" : "100%");
     }
 
     function formatHMS(sec) {
@@ -432,6 +1327,7 @@
         const maxAge = Math.max(1, Math.floor((expiresAt - Date.now()) / 1000));
         document.cookie = `${COOKIE_KEY}=${encodeURIComponent(payload)}; max-age=${maxAge}; path=/; SameSite=Lax`;
       } catch (_) {}
+      try { window.name = "NYX8H:" + payload; } catch (_) {}
     }
 
     function readSavedSession() {
@@ -442,6 +1338,12 @@
         const m = document.cookie.match(new RegExp("(?:^|;\\s*)" + COOKIE_KEY + "=([^;]+)"));
         if (m && m[1]) list.push(decodeURIComponent(m[1]));
       } catch (_) {}
+      try {
+        if (typeof window.name === "string" && window.name.startsWith("NYX8H:")) {
+          list.push(window.name.slice(6));
+        }
+      } catch (_) {}
+
       for (const raw of list) {
         try {
           const p = JSON.parse(raw);
@@ -457,22 +1359,54 @@
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       try { sessionStorage.removeItem(STORAGE_KEY); } catch (_) {}
       try { document.cookie = `${COOKIE_KEY}=; max-age=0; path=/; SameSite=Lax`; } catch (_) {}
+      try { if (typeof window.name === "string" && window.name.startsWith("NYX8H:")) window.name = ""; } catch (_) {}
     }
 
-    function showIssuedKey(keyStr, expiresAt) {
+    // Cryptographic Cipher-Decode Reveal Animation
+    function animateKeyScramble(targetStr, animate) {
+      const el = document.getElementById("keyOut");
+      if (scrambleTimer) clearInterval(scrambleTimer);
+      if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        el.textContent = targetStr;
+        return;
+      }
+      const chars = "0123456789ABCDEFXNY";
+      let step = 0;
+      const totalSteps = 14;
+      scrambleTimer = setInterval(() => {
+        step++;
+        const progress = step / totalSteps;
+        const lockedCount = Math.floor(targetStr.length * progress);
+        let out = "";
+        for (let i = 0; i < targetStr.length; i++) {
+          if (targetStr[i] === "-" || i < lockedCount) {
+            out += targetStr[i];
+          } else {
+            out += chars[Math.floor(Math.random() * chars.length)];
+          }
+        }
+        el.textContent = out;
+        if (step >= totalSteps) {
+          clearInterval(scrambleTimer);
+          el.textContent = targetStr;
+        }
+      }, 32);
+    }
+
+    function showIssuedKey(keyStr, expiresAt, isFreshReveal = false) {
       currentStage = 3;
       issuedKey = keyStr;
       issuedExpiresAt = expiresAt || computeExpiryTimestamp(keyStr);
       saveSession(issuedKey, issuedExpiresAt);
 
       setStepper(3);
-      document.getElementById("portalCard").classList.add("unlocked");
+      document.getElementById("cardFrame").classList.add("unlocked");
       document.getElementById("timerWidget").style.display = "none";
       document.getElementById("warnBox").style.display = "none";
       document.getElementById("errBox").style.display = "none";
-      document.getElementById("descText").textContent = "Your 8-hour Access Key is active. Copy and paste it into NYXCORE Studio.";
-      document.getElementById("keyOut").textContent = issuedKey;
+      document.getElementById("descText").textContent = "Your 8-hour Access Key is active. Tap the key or button below to copy it into NYXCORE Studio.";
       document.getElementById("keyWrap").style.display = "block";
+      animateKeyScramble(issuedKey, isFreshReveal);
 
       const btn = document.getElementById("actionBtn");
       btn.disabled = false;
@@ -490,7 +1424,7 @@
           issuedKey = "";
           currentStage = 1;
           setStepper(1);
-          document.getElementById("portalCard").classList.remove("unlocked");
+          document.getElementById("cardFrame").classList.remove("unlocked");
           document.getElementById("keyWrap").style.display = "none";
           document.getElementById("descText").textContent = "Your previous key has expired. Complete 2 quick steps to generate a new 8-hour Access Key.";
           btn.innerHTML = "<span>Start Step 1 &middot; Verify Session (1/2)</span>";
@@ -504,19 +1438,24 @@
       if (!issuedKey) return;
       try { await navigator.clipboard.writeText(issuedKey); } catch (_) {}
       const btn = document.getElementById("actionBtn");
-      btn.innerHTML = "<span>Copied! Paste into NYXCORE Studio</span>";
+      btn.classList.add("copied-mode");
+      btn.innerHTML = "<span>&#10003; Copied! Paste into NYXCORE Studio</span>";
       setTimeout(() => {
+        btn.classList.remove("copied-mode");
         if (issuedKey) btn.innerHTML = "<span>Copy Active Access Key</span>";
-      }, 2200);
+      }, 2100);
     }
 
+    // Synchronized 5-Second Tab-Stay Verification + Circular Ring & Shimmer Countdown
     function runVerifiedCountdown(serverTotalSec, stepTitle, requireTabStay, onComplete, onEarlyReturn) {
       if (loopTimer) clearInterval(loopTimer);
       if (activeCleanup) activeCleanup();
 
       const widget = document.getElementById("timerWidget");
       const bar = document.getElementById("barFill");
+      const ring = document.getElementById("ringFg");
       const badge = document.getElementById("timerBadge");
+      const pctLabel = document.getElementById("pctLabel");
       const label = document.getElementById("stepLabel");
       const btn = document.getElementById("actionBtn");
 
@@ -527,6 +1466,8 @@
 
       widget.style.display = "block";
       bar.style.width = "0%";
+      ring.style.strokeDashoffset = RING_CIRCUMFERENCE.toFixed(2);
+      pctLabel.textContent = "0%";
       label.textContent = stepTitle;
       badge.textContent = `${serverTotalSec.toFixed(1)}s`;
 
@@ -581,8 +1522,12 @@
         }
 
         const rem = Math.max(0, serverTotalSec - elapsed);
-        const pct = Math.min(100, (elapsed / serverTotalSec) * 100);
-        bar.style.width = pct.toFixed(1) + "%";
+        const ratio = Math.min(1, elapsed / serverTotalSec);
+        const pct = Math.round(ratio * 100);
+
+        bar.style.width = (ratio * 100).toFixed(1) + "%";
+        ring.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+        pctLabel.textContent = pct + "%";
         badge.textContent = rem.toFixed(1) + "s";
         btn.innerHTML = `<span class="spinner"></span><span>${stepTitle} &middot; ${Math.ceil(rem)}s</span>`;
 
@@ -591,7 +1536,7 @@
           cleanupListeners();
           onComplete();
         }
-      }, 150);
+      }, 120);
     }
 
     async function handleAction() {
@@ -618,9 +1563,16 @@
         btn.disabled = true;
         if (currentStage === 1) {
           btn.innerHTML = `<span class="spinner"></span><span>Starting Step 1...</span>`;
-          const res1 = await (await fetch(`${WORKER_API}/step1`, { cache: "no-store" })).json();
+          let res1 = await (await fetch(`${WORKER_API}/step1`, { cache: "no-store" })).json();
+
+          // Graceful fallback if Worker hasn't been updated to /step1 yet
+          if (!res1.ok && !res1.ticket && res1.status) {
+            legacyMode = true;
+            res1 = await (await fetch(`${WORKER_API}/start`, { cache: "no-store" })).json();
+          }
+
           if (res1.alreadyActive && res1.key) {
-            showIssuedKey(res1.key, res1.expiresAt);
+            showIssuedKey(res1.key, res1.expiresAt, false);
             return;
           }
           if (!res1.ok || !res1.ticket) throw new Error(res1.error || "Could not start Step 1.");
@@ -632,17 +1584,23 @@
             hasPartnerLink,
             async () => {
               try {
-                btn.innerHTML = `<span class="spinner"></span><span>Confirming Step 1...</span>`;
-                const res2 = await (await fetch(`${WORKER_API}/step2?t1=${encodeURIComponent(res1.ticket)}`, { cache: "no-store" })).json();
-                if (res2.alreadyActive && res2.key) {
-                  showIssuedKey(res2.key, res2.expiresAt);
-                  return;
+                if (legacyMode) {
+                  currentStage = 2;
+                  step2Ticket = res1.ticket;
+                  step2WaitSec = 6;
+                } else {
+                  btn.innerHTML = `<span class="spinner"></span><span>Confirming Step 1...</span>`;
+                  const res2 = await (await fetch(`${WORKER_API}/step2?t1=${encodeURIComponent(res1.ticket)}`, { cache: "no-store" })).json();
+                  if (res2.alreadyActive && res2.key) {
+                    showIssuedKey(res2.key, res2.expiresAt, false);
+                    return;
+                  }
+                  if (!res2.ok) throw new Error(res2.error || "Step 1 verification failed.");
+                  currentStage = 2;
+                  step2Ticket = res2.ticket;
+                  step2WaitSec = Math.max(MIN_TAB_STAY_SECONDS, res2.wait || 10);
                 }
-                if (!res2.ok) throw new Error(res2.error || "Step 1 verification failed.");
 
-                currentStage = 2;
-                step2Ticket = res2.ticket;
-                step2WaitSec = Math.max(MIN_TAB_STAY_SECONDS, res2.wait || 10);
                 setStepper(2);
                 document.getElementById("timerWidget").style.display = "none";
                 document.getElementById("descText").textContent = "Step 1 verified! Click below to complete Step 2 and unlock your 8-hour Access Key.";
@@ -674,9 +1632,10 @@
             async () => {
               try {
                 btn.innerHTML = `<span class="spinner"></span><span>Generating 8-Hour Key...</span>`;
-                const claimRes = await (await fetch(`${WORKER_API}/claim?t2=${encodeURIComponent(step2Ticket)}`, { cache: "no-store" })).json();
+                const paramName = legacyMode ? "ticket" : "t2";
+                const claimRes = await (await fetch(`${WORKER_API}/claim?${paramName}=${encodeURIComponent(step2Ticket)}`, { cache: "no-store" })).json();
                 if (!claimRes.ok || !claimRes.key) throw new Error(claimRes.error || "Failed to generate key.");
-                showIssuedKey(claimRes.key, claimRes.expiresAt);
+                showIssuedKey(claimRes.key, claimRes.expiresAt, true);
               } catch (e3) {
                 currentStage = 1;
                 setStepper(1);
@@ -708,20 +1667,24 @@
     window.addEventListener("storage", (e) => {
       if (e.key === STORAGE_KEY) {
         const s = readSavedSession();
-        if (s) showIssuedKey(s.key, s.expiresAt);
+        if (s) showIssuedKey(s.key, s.expiresAt, false);
       }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeVipModal();
     });
 
     (async function initPortal() {
       const local = readSavedSession();
       if (local) {
-        showIssuedKey(local.key, local.expiresAt);
+        showIssuedKey(local.key, local.expiresAt, false);
         return;
       }
       try {
         const srv = await (await fetch(`${WORKER_API}/active`, { cache: "no-store" })).json();
         if (srv && srv.ok && srv.key) {
-          showIssuedKey(srv.key, srv.expiresAt);
+          showIssuedKey(srv.key, srv.expiresAt, false);
         }
       } catch (_) {}
     })();
