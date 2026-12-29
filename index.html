@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NYXCORE Studio — Free 24h Access Key</title>
+  <title>NYXCORE Studio — Free 8h Access Key</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #09090b; color: #e4e4e7; font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -26,14 +26,19 @@
   <div class="card">
     <div class="hdr">
       <h1>NYXCORE <span style="color:#71717a;font-weight:400;">Key Portal</span></h1>
-      <span>24H ACCESS</span>
+      <span>8H ACCESS</span>
     </div>
+
+    <!-- วางสคริปต์โฆษณาแบนเนอร์ที่ 1 ตรงนี้ -->
     <div class="ad-box">พื้นที่แบนเนอร์โฆษณาที่ 1</div>
-    <p class="desc">กดปุ่มด้านล่างและรอครบ 10 วินาทีเพื่อรับรหัส Access Key ใช้งานฟรี 24 ชั่วโมง</p>
+
+    <p class="desc">กดปุ่มด้านล่างและรอครบ 10 วินาทีเพื่อรับรหัส Access Key ใช้งานฟรี 8 ชั่วโมงเต็ม</p>
     <div id="barWrap" class="bar-wrap"><div id="barFill" class="bar-fill"></div></div>
     <div id="errBox" class="err-txt"></div>
     <div id="keyOut" class="key-out"></div>
-    <button id="actionBtn" onclick="handleAction()">รับ Access Key ฟรี (24 ชั่วโมง)</button>
+    <button id="actionBtn" onclick="handleAction()">รับ Access Key ฟรี (8 ชั่วโมง)</button>
+
+    <!-- วางสคริปต์โฆษณาแบนเนอร์ที่ 2 ตรงนี้ -->
     <div class="ad-box">พื้นที่แบนเนอร์โฆษณาที่ 2</div>
   </div>
 
@@ -57,11 +62,7 @@
         btn.disabled = true;
         btn.textContent = "กำลังเชื่อมต่อเซิร์ฟเวอร์...";
         const resp = await fetch(`${WORKER_API}/start`, { cache: "no-store" });
-        const rawTxt = await resp.text();
-        if (rawTxt.includes("Hello World")) {
-          throw new Error("ฝั่ง Cloudflare ยังเป็น Hello World! (กรุณากด Edit code วางโค้ดเซิร์ฟเวอร์แล้วกด Deploy)");
-        }
-        const startData = JSON.parse(rawTxt);
+        const startData = await resp.json();
         if (!startData.ok) throw new Error("เริ่มจับเวลาไม่สำเร็จ");
 
         const total = startData.wait || 10;
@@ -98,7 +99,7 @@
         errBox.textContent = e.message || "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้";
         errBox.style.display = "block";
         btn.disabled = false;
-        btn.textContent = "รับ Access Key ฟรี (24 ชั่วโมง)";
+        btn.textContent = "รับ Access Key ฟรี (8 ชั่วโมง)";
       }
     }
   </script>
