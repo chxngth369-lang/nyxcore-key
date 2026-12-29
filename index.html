@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -598,11 +598,11 @@
         </div>
       </header>
 
-      <!-- วางสคริปต์โฆษณาแบนเนอร์ที่ 1 ตรงนี้ -->
-      <div class="ad-box">พื้นที่แบนเนอร์โฆษณาที่ 1</div>
+      <!-- Ad Banner Slot 1 -->
+      <div class="ad-box">Ad Banner Slot 1</div>
 
       <div class="status-panel">
-        <p id="descText" class="desc">กดปุ่มด้านล่างและรอครบ 10 วินาทีเพื่อรับรหัส Access Key ใช้งานฟรี 8 ชั่วโมงเต็ม</p>
+        <p id="descText" class="desc">Click the button below and wait 10 seconds to receive your free 8-hour Access Key.</p>
 
         <div id="progressSection" class="progress-section">
           <div class="progress-meta">
@@ -621,10 +621,10 @@
             <span>ACCESS KEY</span>
             <span id="keyStateBadge" class="ready">ACTIVE · 8 HOURS</span>
           </div>
-          <div id="keyOut" class="key-out" onclick="copyKey()" title="แตะเพื่อคัดลอกคีย์"></div>
+          <div id="keyOut" class="key-out" onclick="copyKey()" title="Click to copy key"></div>
           <div class="ttl-box">
             <div class="ttl-meta">
-              <span>เวลาใช้งานคงเหลือ</span>
+              <span>Remaining Time</span>
               <span id="ttlClock" class="ttl-clock">08:00:00</span>
             </div>
             <div class="ttl-track">
@@ -635,11 +635,11 @@
       </div>
 
       <button id="actionBtn" class="btn-main" type="button" onclick="handleAction()">
-        <span>รับ Access Key ฟรี (8 ชั่วโมง)</span>
+        <span>Get Free Access Key (8 Hours)</span>
       </button>
 
-      <!-- วางสคริปต์โฆษณาแบนเนอร์ที่ 2 ตรงนี้ -->
-      <div class="ad-box">พื้นที่แบนเนอร์โฆษณาที่ 2</div>
+      <!-- Ad Banner Slot 2 -->
+      <div class="ad-box">Ad Banner Slot 2</div>
     </section>
   </main>
 
@@ -647,6 +647,7 @@
     const WORKER_API = "https://nyxcore-auth.chxngth369.workers.dev";
     const KEY_TTL_SECONDS = 8 * 3600;
     const STORAGE_KEY = "nyxcore_portal_8h_session";
+    const COOKIE_KEY = "nyxcore_8h_sess";
     let issuedKey = "";
     let issuedExpiresAt = 0;
     let activeTimer = null;
@@ -676,15 +677,93 @@
     }
 
     function saveSession(keyStr, expiresAt) {
+      const payload = JSON.stringify({ key: keyStr, expiresAt });
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ key: keyStr, expiresAt }));
+        localStorage.setItem(STORAGE_KEY, payload);
       } catch (_) {}
+      try {
+        sessionStorage.setItem(STORAGE_KEY, payload);
+      } catch (_) {}
+      try {
+        const maxAge = Math.max(1, Math.floor((expiresAt - Date.now()) / 1000));
+        document.cookie = `${COOKIE_KEY}=${encodeURIComponent(payload)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+      } catch (_) {}
+      try {
+        window.name = "NYX8H:" + payload;
+      } catch (_) {}
+    }
+
+    function readSavedSession() {
+      const candidates = [];
+      try {
+        const ls = localStorage.getItem(STORAGE_KEY);
+        if (ls) candidates.push(ls);
+      } catch (_) {}
+      try {
+        const ss = sessionStorage.getItem(STORAGE_KEY);
+        if (ss) candidates.push(ss);
+      } catch (_) {}
+      try {
+        const match = document.cookie.match(new RegExp("(?:^|;\\s*)" + COOKIE_KEY + "=([^;]+)"));
+        if (match && match[1]) candidates.push(decodeURIComponent(match[1]));
+      } catch (_) {}
+      try {
+        if (typeof window.name === "string" && window.name.startsWith("NYX8H:")) {
+          candidates.push(window.name.slice(6));
+        }
+      } catch (_) {}
+
+      for (const raw of candidates) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.key && Number(parsed.expiresAt) > Date.now()) {
+            return { key: String(parsed.key), expiresAt: Number(parsed.expiresAt) };
+          }
+        } catch (_) {}
+      }
+      return null;
     }
 
     function clearSavedSession() {
       try {
         localStorage.removeItem(STORAGE_KEY);
       } catch (_) {}
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      try {
+        document.cookie = `${COOKIE_KEY}=; max-age=0; path=/; SameSite=Lax`;
+      } catch (_) {}
+      try {
+        if (typeof window.name === "string" && window.name.startsWith("NYX8H:")) {
+          window.name = "";
+        }
+      } catch (_) {}
+    }
+
+    async function syncActiveServerKey() {
+      try {
+        const resp = await fetch(`${WORKER_API}/active`, { cache: "no-store" });
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        if (data && data.ok && data.key) {
+          const exp = data.expiresAt ? Number(data.expiresAt) : computeExpiryTimestamp(data.key);
+          if (exp > Date.now()) {
+            saveSession(data.key, exp);
+            return { key: data.key, expiresAt: exp };
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function translateServerError(msg) {
+      const m = String(msg || "");
+      if (!m) return "Unable to issue Access Key. Please try again.";
+      if (m.includes("IP")) return "Session mismatch or network IP changed. Please start again.";
+      if (m.includes("รออีก") || m.includes("ครบเวลา")) return "Verification incomplete. Please wait the full 10 seconds.";
+      if (m.includes("หมดอายุ")) return "Verification ticket expired. Please start again.";
+      return m;
     }
 
     function updateTtlDisplay() {
@@ -710,12 +789,12 @@
         stateBadge.textContent = "EXPIRED";
         stateBadge.style.color = "var(--danger)";
         card.classList.remove("unlocked");
-        document.getElementById("descText").textContent = "รหัส Access Key เดิมครบกำหนด 8 ชั่วโมงแล้ว กดปุ่มด้านล่างเพื่อรับคีย์ใหม่ได้ทันที";
-        setBtnContent("<span>รับ Access Key ใหม่ฟรี (8 ชั่วโมง)</span>");
+        document.getElementById("descText").textContent = "Your previous 8-hour Access Key has expired. Click below to generate a new key.";
+        setBtnContent("<span>Get New Free Access Key (8 Hours)</span>");
       }
     }
 
-    function showIssuedKey(keyStr, expiresAt) {
+    function showIssuedKey(keyStr, expiresAt, restored = false) {
       issuedKey = keyStr;
       issuedExpiresAt = expiresAt;
 
@@ -730,14 +809,17 @@
       stateBadge.style.color = "#a3e635";
 
       document.getElementById("progressSection").style.display = "none";
+      document.getElementById("errBox").style.display = "none";
       keyOut.textContent = issuedKey;
       keyWrap.style.display = "block";
       card.classList.add("unlocked");
-      document.getElementById("descText").textContent = "ออกรหัส Access Key สำเร็จ! คัดลอกรหัสด้านล่างไปปลดล็อกหน้าเว็บเรนเดอร์ได้ทันที";
+      document.getElementById("descText").textContent = restored
+        ? "You already have an active 8-hour Access Key. Copy it below — a new key can be requested after it expires."
+        : "Your 8-hour Access Key is ready! Copy the key below and paste it into NYXCORE Studio.";
 
       const btn = document.getElementById("actionBtn");
       btn.disabled = false;
-      setBtnContent("<span>แตะเพื่อคัดลอก Access Key</span>");
+      setBtnContent("<span>Copy Active Access Key</span>");
 
       if (ttlTimer) clearInterval(ttlTimer);
       updateTtlDisplay();
@@ -758,11 +840,11 @@
         document.execCommand("copy");
       }
       btn.classList.add("copied");
-      setBtnContent("<span>คัดลอกสำเร็จ! กลับไปวางในแอปได้เลย</span>");
+      setBtnContent("<span>Copied! Paste into NYXCORE Studio</span>");
       setTimeout(() => {
         btn.classList.remove("copied");
-        if (issuedKey) {
-          setBtnContent("<span>แตะเพื่อคัดลอก Access Key อีกครั้ง</span>");
+        if (issuedKey && issuedExpiresAt > Date.now()) {
+          setBtnContent("<span>Copy Active Access Key</span>");
         }
       }, 2400);
     }
@@ -777,7 +859,18 @@
 
       errBox.style.display = "none";
 
+      // Lock out duplicate generation if a valid key already exists locally
+      const existingLocal = readSavedSession();
+      if (existingLocal) {
+        if (!issuedKey || issuedKey !== existingLocal.key) {
+          showIssuedKey(existingLocal.key, existingLocal.expiresAt, true);
+        }
+        await copyKey();
+        return;
+      }
+
       if (issuedKey && issuedExpiresAt > Date.now()) {
+        saveSession(issuedKey, issuedExpiresAt);
         await copyKey();
         return;
       }
@@ -790,11 +883,20 @@
       try {
         document.getElementById("keyWrap").style.display = "none";
         btn.disabled = true;
-        setBtnContent('<span class="spinner"></span><span>กำลังเชื่อมต่อเซิร์ฟเวอร์...</span>');
+        setBtnContent('<span class="spinner"></span><span>Connecting to server...</span>');
 
         const resp = await fetch(`${WORKER_API}/start`, { cache: "no-store" });
         const startData = await resp.json();
-        if (!startData.ok) throw new Error("เริ่มจับเวลาไม่สำเร็จ");
+
+        // If Worker returns an already-active key for this IP, restore it immediately without issuing a new one
+        if (startData && startData.existingKey) {
+          const exp = startData.expiresAt ? Number(startData.expiresAt) : computeExpiryTimestamp(startData.existingKey);
+          saveSession(startData.existingKey, exp);
+          showIssuedKey(startData.existingKey, exp, true);
+          return;
+        }
+
+        if (!startData.ok) throw new Error(translateServerError(startData.error || "Failed to start verification timer."));
 
         const total = startData.wait || 10;
         let left = total;
@@ -803,7 +905,7 @@
         barFill.style.width = "0%";
         pctLabel.textContent = "0%";
         stepLabel.textContent = "VERIFYING AD VIEW";
-        setBtnContent(`<span class="spinner"></span><span>กำลังยืนยันโฆษณา... รออีก ${left} วินาที</span>`);
+        setBtnContent(`<span class="spinner"></span><span>Verifying ad view... ${left}s remaining</span>`);
 
         activeTimer = setInterval(async () => {
           left--;
@@ -812,58 +914,70 @@
           pctLabel.textContent = pct + "%";
 
           if (left > 0) {
-            setBtnContent(`<span class="spinner"></span><span>กำลังยืนยันโฆษณา... รออีก ${left} วินาที</span>`);
+            setBtnContent(`<span class="spinner"></span><span>Verifying ad view... ${left}s remaining</span>`);
           } else {
             clearInterval(activeTimer);
             activeTimer = null;
             stepLabel.textContent = "GENERATING 8H KEY";
-            setBtnContent('<span class="spinner"></span><span>กำลังออกรหัสคีย์...</span>');
+            setBtnContent('<span class="spinner"></span><span>Issuing 8-hour Access Key...</span>');
 
             try {
               const claimResp = await fetch(`${WORKER_API}/claim?ticket=${encodeURIComponent(startData.ticket)}`, { cache: "no-store" });
               const claimData = await claimResp.json();
 
               if (!claimData.ok) {
-                errBox.textContent = claimData.error || "รับคีย์ไม่สำเร็จ";
+                errBox.textContent = translateServerError(claimData.error);
                 errBox.style.display = "block";
                 progressSection.style.display = "none";
                 btn.disabled = false;
-                setBtnContent("<span>ลองกดใหม่อีกครั้ง</span>");
+                setBtnContent("<span>Try Again</span>");
                 return;
               }
 
-              const expiresAt = computeExpiryTimestamp(claimData.key);
+              const expiresAt = claimData.expiresAt ? Number(claimData.expiresAt) : computeExpiryTimestamp(claimData.key);
               saveSession(claimData.key, expiresAt);
-              showIssuedKey(claimData.key, expiresAt);
+              showIssuedKey(claimData.key, expiresAt, Boolean(claimData.reused));
             } catch (claimErr) {
-              errBox.textContent = claimErr.message || "ออกรหัสคีย์ไม่สำเร็จ กรุณาลองใหม่";
+              errBox.textContent = claimErr.message || "Failed to issue Access Key. Please try again.";
               errBox.style.display = "block";
               progressSection.style.display = "none";
               btn.disabled = false;
-              setBtnContent("<span>ลองกดใหม่อีกครั้ง</span>");
+              setBtnContent("<span>Try Again</span>");
             }
           }
         }, 1000);
       } catch (e) {
-        errBox.textContent = e.message || "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้";
+        errBox.textContent = e.message || "Unable to connect to authentication server.";
         errBox.style.display = "block";
         progressSection.style.display = "none";
         btn.disabled = false;
-        setBtnContent("<span>รับ Access Key ฟรี (8 ชั่วโมง)</span>");
+        setBtnContent("<span>Get Free Access Key (8 Hours)</span>");
       }
     }
 
-    (function restoreSavedKey() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.key && parsed.expiresAt > Date.now()) {
-          showIssuedKey(parsed.key, parsed.expiresAt);
-        } else {
-          clearSavedSession();
+    // Keep multiple open tabs synchronized so users cannot request a new key in a second tab
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === STORAGE_KEY) {
+        const synced = readSavedSession();
+        if (synced) {
+          showIssuedKey(synced.key, synced.expiresAt, true);
         }
-      } catch (_) {}
+      }
+    });
+
+    (async function restoreSavedKey() {
+      const local = readSavedSession();
+      if (local) {
+        saveSession(local.key, local.expiresAt);
+        showIssuedKey(local.key, local.expiresAt, true);
+        return;
+      }
+      const remote = await syncActiveServerKey();
+      if (remote) {
+        showIssuedKey(remote.key, remote.expiresAt, true);
+      } else {
+        clearSavedSession();
+      }
     })();
   </script>
 </body>
