@@ -114,11 +114,27 @@
     .st-item.done .st-num { background: rgba(118,185,0,0.2); border-color: var(--accent); color: var(--accent-bright); }
     .st-line { width: 16px; height: 1px; background: var(--border); }
 
-    /* Ad Banner Slots */
+    /* Ad / Sponsor Banner Slots */
     .ad-box {
-      background: rgba(14,14,18,0.75); border: 1px dashed rgba(255,255,255,0.11); border-radius: 11px;
-      min-height: 92px; display: flex; align-items: center; justify-content: center;
-      color: var(--subtle); font-size: 12px; margin: 10px 0; padding: 10px; text-align: center; overflow: hidden;
+      background: rgba(14,14,18,0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 11px;
+      min-height: 76px; display: flex; align-items: center; justify-content: center;
+      margin: 10px 0; padding: 10px 14px; overflow: hidden;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .ad-box:hover { border-color: rgba(118,185,0,0.32); background: rgba(20,20,26,0.9); }
+    .sponsor-card {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--ink);
+    }
+    .sp-tag {
+      display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em;
+      color: var(--accent-bright); background: rgba(118,185,0,0.12); border: 1px solid rgba(118,185,0,0.28);
+      padding: 2px 7px; border-radius: 5px; margin-bottom: 4px;
+    }
+    .sp-title { font-size: 12.5px; font-weight: 600; color: #e4e4ec; }
+    .sp-cta {
+      flex-shrink: 0; font-size: 11.5px; font-weight: 600; color: var(--ink);
+      padding: 7px 12px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
     }
 
     /* Anti-AdBlock Shield Alert */
@@ -216,7 +232,6 @@
     .btn-vip:hover { background: rgba(251,191,36,0.26); }
     .btn-vip:active { transform: scale(0.97); }
 
-    /* Built-in VIP Modal (used if VIP_PURCHASE_URL is not customized yet) */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 999;
       background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
@@ -255,8 +270,16 @@
         <div id="st3" class="st-item"><span class="st-num">&#10003;</span><span>Unlock</span></div>
       </div>
 
-      <!-- Ad Banner Slot 1 (Paste Monetag / Adsterra 300x250 or 320x50 Banner Script Here) -->
-      <div class="ad-box" id="adSlot1">Ad Banner Slot 1</div>
+      <!-- Ad Slot 1 (Active Sponsor Link Ready — or replace inner <a> with Adsterra 320x50 Banner script anytime) -->
+      <div class="ad-box" id="adSlot1">
+        <a class="sponsor-card" href="https://asiafilm.org/4/525c48fb06e387b8aadc45f1efd77006" target="_blank" rel="noopener">
+          <div>
+            <span class="sp-tag">SPONSORED PARTNER</span>
+            <div class="sp-title">Cloud GPU Server Partner &middot; Recommended Offer</div>
+          </div>
+          <span class="sp-cta">Open &nearr;</span>
+        </a>
+      </div>
 
       <!-- Anti-AdBlock Warning -->
       <div id="adblockBox" class="adblock-banner">
@@ -307,8 +330,16 @@
         <a id="vipBtn" class="btn-vip" href="#" onclick="openVipOffer(event)">Get VIP Key &nearr;</a>
       </div>
 
-      <!-- Ad Banner Slot 2 (Paste Monetag / Adsterra Banner Script Here) -->
-      <div class="ad-box" id="adSlot2">Ad Banner Slot 2</div>
+      <!-- Ad Slot 2 (Active Sponsor Link Ready — or replace inner <a> with Adsterra 320x50 Banner script anytime) -->
+      <div class="ad-box" id="adSlot2">
+        <a class="sponsor-card" href="https://asiafilm.org/4/525c48fb06e387b8aadc45f1efd77006" target="_blank" rel="noopener">
+          <div>
+            <span class="sp-tag">FEATURED SPONSOR</span>
+            <div class="sp-title">High-FPS Gaming &amp; Creator Tools &middot; Explore Now</div>
+          </div>
+          <span class="sp-cta">Visit &nearr;</span>
+        </a>
+      </div>
     </section>
   </main>
 
@@ -328,24 +359,24 @@
   </div>
 
   <script>
-    // ================= MONETIZATION SETTINGS (EDIT HERE) =================
+    // ================= MONETIZATION SETTINGS (CONFIGURED & LIVE) =================
     const WORKER_API = "https://nyxcore-auth.chxngth369.workers.dev";
 
-    // 1. High-CPM Direct Link (Paste Monetag / Adsterra Direct Link URL here, or leave "" if using banners only)
-    const SPONSOR_DIRECT_URL = "";
+    // Adsterra High-CPM Direct Smartlink (Connected!)
+    const SPONSOR_DIRECT_URL = "https://asiafilm.org/4/525c48fb06e387b8aadc45f1efd77006";
 
-    // 2. VIP Purchase Link (Paste your Discord / Telegram / Line / Shop link here; if "", opens the built-in VIP popup)
+    // Optional VIP Purchase Link (Paste Discord / Telegram / Line link here; if "", opens built-in VIP modal)
     const VIP_PURCHASE_URL = "";
 
-    // 3. Toggle Anti-AdBlock Shield check (true = block AdBlock users until disabled)
+    // Anti-AdBlock Shield check
     const ENABLE_ANTI_ADBLOCK = true;
-    // =====================================================================
+    // =============================================================================
 
     const KEY_TTL_SECONDS = 8 * 3600;
     const STORAGE_KEY = "nyxcore_portal_8h_session";
     const COOKIE_KEY = "nyxcore_8h_sess";
 
-    let currentStage = 1; // 1 = Need Step 1, 2 = Ready for Step 2, 3 = Key Issued
+    let currentStage = 1;
     let step2Ticket = "";
     let step2WaitSec = 10;
     let issuedKey = "";
@@ -540,8 +571,8 @@
       const errBox = document.getElementById("errBox");
       errBox.style.display = "none";
 
-      // Open Direct Link sponsor tab if configured (triggers on Step 1 click!)
-      if (currentStage === 1 && SPONSOR_DIRECT_URL && SPONSOR_DIRECT_URL.startsWith("http")) {
+      // Trigger high-CPM sponsor tab synchronously on Step 1 & Step 2 click (100% iOS Safari compatible!)
+      if ((currentStage === 1 || currentStage === 2) && SPONSOR_DIRECT_URL && SPONSOR_DIRECT_URL.startsWith("http")) {
         window.open(SPONSOR_DIRECT_URL, "_blank", "noopener");
       }
 
