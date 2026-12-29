@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYXCORE Studio — Free 24h Access Key</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #09090b; color: #e4e4e7; font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { width: 100%; max-width: 480px; background: #111113; border: 1px solid #222226; border-radius: 12px; padding: 24px; }
+    .hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #1f1f23; padding-bottom: 12px; margin-bottom: 16px; }
+    .hdr h1 { font-size: 17px; font-weight: 600; color: #f4f4f5; }
+    .hdr span { font-size: 11px; color: #71717a; font-family: ui-monospace, monospace; }
+    .ad-box { background: #16161a; border: 1px dashed #27272a; border-radius: 8px; min-height: 95px; display: flex; align-items: center; justify-content: center; color: #52525b; font-size: 12px; margin: 12px 0; padding: 10px; text-align: center; }
+    .desc { font-size: 13px; color: #a1a1aa; line-height: 1.5; margin-bottom: 14px; }
+    .bar-wrap { display: none; background: #1c1c20; height: 6px; border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+    .bar-fill { width: 0%; height: 100%; background: #f4f4f5; transition: width 1s linear; }
+    .key-out { display: none; background: #18181b; border: 1px solid #2e2e34; border-radius: 8px; padding: 12px; margin-bottom: 12px; text-align: center; font-family: ui-monospace, monospace; font-size: 16px; font-weight: 700; color: #76b900; letter-spacing: 0.04em; user-select: all; }
+    .err-txt { display: none; color: #f87171; font-size: 12.5px; margin-bottom: 10px; text-align: center; }
+    button { width: 100%; height: 44px; background: #f4f4f5; color: #09090b; border: none; border-radius: 8px; font-weight: 600; font-size: 13.5px; cursor: pointer; transition: transform 0.12s ease; }
+    button:active:not(:disabled) { transform: scale(0.985); }
+    button:disabled { background: #18181b; color: #71717a; border: 1px solid #27272a; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hdr">
+      <h1>NYXCORE <span style="color:#71717a;font-weight:400;">Key Portal</span></h1>
+      <span>24H ACCESS</span>
+    </div>
+    <!-- วางสคริปต์โฆษณาแบนเนอร์ที่ 1 ตรงนี้ -->
+    <div class="ad-box">พื้นที่แบนเนอร์โฆษณาที่ 1</div>
+    <p class="desc">กดปุ่มด้านล่างและรอครบ 10 วินาทีเพื่อรับรหัส Access Key ใช้งานฟรี 24 ชั่วโมง</p>
+    <div id="barWrap" class="bar-wrap"><div id="barFill" class="bar-fill"></div></div>
+    <div id="errBox" class="err-txt"></div>
+    <div id="keyOut" class="key-out"></div>
+    <button id="actionBtn" onclick="handleAction()">รับ Access Key ฟรี (24 ชั่วโมง)</button>
+    <!-- วางสคริปต์โฆษณาแบนเนอร์ที่ 2 ตรงนี้ -->
+    <div class="ad-box">พื้นที่แบนเนอร์โฆษณาที่ 2</div>
+  </div>
+
+  <script>
+    const WORKER_API = "https://your-worker.your-subdomain.workers.dev";
+    let issuedKey = "";
+
+    async function handleAction() {
+      const btn = document.getElementById("actionBtn");
+      const errBox = document.getElementById("errBox");
+      const barWrap = document.getElementById("barWrap");
+      const barFill = document.getElementById("barFill");
+      errBox.style.display = "none";
+
+      if (issuedKey) {
+        await navigator.clipboard.writeText(issuedKey);
+        btn.textContent = "คัดลอกสำเร็จ! กลับไปวางในแอปได้เลย";
+        return;
+      }
+      try {
+        btn.disabled = true;
+        btn.textContent = "กำลังเชื่อมต่อเซิร์ฟเวอร์...";
+        const startData = await (await fetch(`${WORKER_API}/start`)).json();
+        if (!startData.ok) throw new Error("เริ่มจับเวลาไม่สำเร็จ");
+        const total = startData.wait || 10;
+        let left = total;
+        barWrap.style.display = "block";
+        barFill.style.width = "0%";
+
+        const timer = setInterval(async () => {
+          left--;
+          barFill.style.width = Math.min(100, ((total - left) / total) * 100) + "%";
+          if (left > 0) {
+            btn.textContent = `กำลังยืนยันโฆษณา... รออีก ${left} วินาที`;
+          } else {
+            clearInterval(timer);
+            btn.textContent = "กำลังออกรหัสคีย์...";
+            const claimData = await (await fetch(`${WORKER_API}/claim?ticket=${encodeURIComponent(startData.ticket)}`)).json();
+            if (!claimData.ok) {
+              errBox.textContent = claimData.error || "รับคีย์ไม่สำเร็จ";
+              errBox.style.display = "block";
+              btn.disabled = false;
+              btn.textContent = "ลองกดใหม่อีกครั้ง";
+              return;
+            }
+            issuedKey = claimData.key;
+            const keyOut = document.getElementById("keyOut");
+            keyOut.style.display = "block";
+            keyOut.textContent = issuedKey;
+            barWrap.style.display = "none";
+            btn.disabled = false;
+            btn.textContent = "แตะเพื่อคัดลอก Access Key";
+          }
+        }, 1000);
+      } catch (e) {
+        errBox.textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาเช็กลิงก์ WORKER_API";
+        errBox.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "รับ Access Key ฟรี (24 ชั่วโมง)";
+      }
+    }
+  </script>
+</body>
+</html>
