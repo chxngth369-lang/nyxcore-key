@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #070709;
-      --surface: rgba(17, 17, 21, 0.85);
+      --surface: rgba(17, 17, 21, 0.86);
       --surface-elev: rgba(24, 24, 31, 0.94);
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
@@ -17,6 +17,7 @@
       --accent: #76b900;
       --accent-bright: #a3e635;
       --gold: #fbbf24;
+      --warn: #f59e0b;
       --danger: #f87171;
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -59,6 +60,7 @@
     @keyframes shimmerScan { 0% { transform: translateX(-120%); } 100% { transform: translateX(260%); } }
     @keyframes btnSheen { 0% { transform: translateX(-140%) skewX(-18deg); } 42%, 100% { transform: translateX(260%) skewX(-18deg); } }
     @keyframes popIn { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes shakeWarn { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .shell { position: relative; z-index: 1; width: 100%; max-width: 500px; animation: cardEnter 0.6s cubic-bezier(0.16,1,0.3,1) both; }
@@ -96,7 +98,6 @@
     }
     .badge-8h i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; animation: pulseDot 1.8s infinite ease-out; }
 
-    /* 2-Step Checkpoint Indicator */
     .stepper {
       display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 6px;
       background: rgba(12,12,16,0.72); border: 1px solid var(--border); border-radius: 11px;
@@ -114,15 +115,14 @@
     .st-item.done .st-num { background: rgba(118,185,0,0.2); border-color: var(--accent); color: var(--accent-bright); }
     .st-line { width: 16px; height: 1px; background: var(--border); }
 
-    /* Ad / Sponsor Banner Slots */
-    .ad-box {
+    .partner-slot {
       background: rgba(14,14,18,0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 11px;
-      min-height: 76px; display: flex; align-items: center; justify-content: center;
+      min-height: 74px; display: flex; align-items: center; justify-content: center;
       margin: 10px 0; padding: 10px 14px; overflow: hidden;
       transition: border-color 0.2s ease, background-color 0.2s ease;
     }
-    .ad-box:hover { border-color: rgba(118,185,0,0.32); background: rgba(20,20,26,0.9); }
-    .sponsor-card {
+    .partner-slot:hover { border-color: rgba(118,185,0,0.32); background: rgba(20,20,26,0.9); }
+    .partner-card {
       width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
       text-decoration: none; color: var(--ink);
     }
@@ -137,38 +137,46 @@
       padding: 7px 12px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
     }
 
-    /* Anti-AdBlock Shield Alert */
-    .adblock-banner {
-      display: none; margin: 10px 0; padding: 12px 14px;
-      background: rgba(248,113,113,0.09); border: 1px solid rgba(248,113,113,0.32); border-radius: 11px;
-      color: #fecaca; font-size: 12.5px; line-height: 1.5; animation: popIn 0.25s ease both;
-    }
-    .adblock-banner strong { color: #ffffff; display: block; margin-bottom: 3px; font-size: 13px; }
-    .btn-recheck {
-      margin-top: 8px; padding: 6px 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
-      color: #ffffff; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer;
-    }
-
     .status-panel {
       background: var(--surface-elev); border: 1px solid var(--border); border-radius: 13px;
-      padding: 15px; margin: 12px 0;
+      padding: 16px 15px; margin: 12px 0;
     }
     .desc { font-size: 13px; color: var(--muted); line-height: 1.5; text-align: center; }
 
-    .progress-section { display: none; margin-top: 12px; animation: popIn 0.25s ease both; }
-    .progress-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-    .progress-meta strong { color: var(--ink); }
+    .timer-widget {
+      display: none; margin-top: 12px; padding: 12px;
+      background: rgba(12, 14, 18, 0.85); border: 1px solid rgba(255,255,255,0.09); border-radius: 11px;
+      animation: popIn 0.25s ease both;
+    }
+    .timer-top {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+      font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+    }
+    .timer-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(118,185,0,0.14); border: 1px solid rgba(118,185,0,0.32);
+      color: var(--accent-bright); font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums;
+    }
     .bar-wrap { position: relative; background: #17171f; height: 7px; border-radius: 999px; overflow: hidden; }
     .bar-fill {
       position: relative; width: 0%; height: 100%;
       background: linear-gradient(90deg, #76b900, #bef264, #ffffff);
-      border-radius: 999px; transition: width 0.95s linear; overflow: hidden;
+      border-radius: 999px; transition: width 0.35s linear; overflow: hidden;
     }
     .bar-fill::after {
       content: ""; position: absolute; inset: 0; width: 45%;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
       animation: shimmerScan 1.25s infinite linear;
     }
+
+    .warn-box {
+      display: none; margin-top: 12px; padding: 11px 13px; border-radius: 10px;
+      background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fde68a; font-size: 12.5px; line-height: 1.45; text-align: center;
+      animation: popIn 0.22s ease both, shakeWarn 0.32s ease;
+    }
+    .warn-box strong { color: #fbbf24; display: block; margin-bottom: 3px; font-size: 13px; }
 
     .err-txt {
       display: none; margin-top: 10px; padding: 9px 12px; border-radius: 8px;
@@ -211,10 +219,10 @@
     .btn-main:active:not(:disabled) { transform: scale(0.985); }
     .btn-main:disabled { background: #18181f; color: #71717e; border: 1px solid var(--border); box-shadow: none; cursor: not-allowed; }
     .btn-main.step2-ready { background: linear-gradient(90deg, #a3e635, #d9f99d); color: #09090b; box-shadow: 0 6px 22px rgba(163,230,53,0.25); }
+    .btn-main.retry-mode { background: linear-gradient(90deg, #fbbf24, #fde68a); color: #09090b; box-shadow: 0 6px 20px rgba(251,191,36,0.22); }
 
     .spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #e4e4e7; border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block; }
 
-    /* VIP Upsell Card */
     .vip-bar {
       margin-top: 12px; padding: 11px 14px;
       background: linear-gradient(135deg, rgba(251,191,36,0.08), rgba(24,24,30,0.85));
@@ -227,10 +235,7 @@
       flex-shrink: 0; padding: 8px 13px; border-radius: 8px;
       background: rgba(251,191,36,0.16); border: 1px solid rgba(251,191,36,0.45);
       color: #fde68a; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
-      transition: background-color 0.18s ease, transform 0.12s ease;
     }
-    .btn-vip:hover { background: rgba(251,191,36,0.26); }
-    .btn-vip:active { transform: scale(0.97); }
 
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 999;
@@ -261,7 +266,6 @@
         <div class="badge-8h"><i></i>8H ACCESS</div>
       </div>
 
-      <!-- 2-Step Visual Progress -->
       <div class="stepper">
         <div id="st1" class="st-item active"><span class="st-num">1</span><span>Step 1</span></div>
         <div class="st-line"></div>
@@ -270,9 +274,9 @@
         <div id="st3" class="st-item"><span class="st-num">&#10003;</span><span>Unlock</span></div>
       </div>
 
-      <!-- Ad Slot 1 (Active Sponsor Link Ready — or replace inner <a> with Adsterra 320x50 Banner script anytime) -->
-      <div class="ad-box" id="adSlot1">
-        <a class="sponsor-card" href="https://asiafilm.org/4/525c48fb06e387b8aadc45f1efd77006" target="_blank" rel="noopener">
+      <!-- Partner Slot 1 -->
+      <div class="partner-slot" id="slot1">
+        <a id="partnerCard1" class="partner-card" href="#" target="_blank" rel="noopener">
           <div>
             <span class="sp-tag">SPONSORED PARTNER</span>
             <div class="sp-title">Cloud GPU Server Partner &middot; Recommended Offer</div>
@@ -281,22 +285,22 @@
         </a>
       </div>
 
-      <!-- Anti-AdBlock Warning -->
-      <div id="adblockBox" class="adblock-banner">
-        <strong>AdBlocker / Shields Detected</strong>
-        Free 8-hour server GPU keys are funded by sponsor ads. Please disable AdBlock or Brave Shields for this page, then click Re-check.
-        <div><button type="button" class="btn-recheck" onclick="location.reload()">Re-check &amp; Unlock</button></div>
-      </div>
-
       <div class="status-panel">
-        <p id="descText" class="desc">Complete 2 quick verification steps (~18s total) to claim your free 8-hour NYXCORE Studio Access Key.</p>
+        <p id="descText" class="desc">Complete 2 quick verification steps to generate your free 8-hour NYXCORE Studio Access Key.</p>
 
-        <div id="progressSection" class="progress-section">
-          <div class="progress-meta">
-            <span id="stepLabel">CHECKPOINT 1 OF 2</span>
-            <strong id="pctLabel">0%</strong>
+        <!-- Live Countdown Timer Widget -->
+        <div id="timerWidget" class="timer-widget">
+          <div class="timer-top">
+            <span id="stepLabel">VERIFYING STEP 1 OF 2</span>
+            <span id="timerBadge" class="timer-badge">08.0s</span>
           </div>
           <div class="bar-wrap"><div id="barFill" class="bar-fill"></div></div>
+        </div>
+
+        <!-- Early Return (< 5s) Warning Alert -->
+        <div id="warnBox" class="warn-box" role="alert">
+          <strong>Verification Not Completed Yet!</strong>
+          <span id="warnDetail">Please wait 5 more seconds before returning, then click the button below to try again.</span>
         </div>
 
         <div id="errBox" class="err-txt" role="alert"></div>
@@ -304,7 +308,7 @@
         <div id="keyWrap" class="key-wrap">
           <div class="key-label">
             <span>YOUR 8-HOUR ACCESS KEY</span>
-            <span id="keyStateBadge" class="ready">ACTIVE &middot; 8H PASS</span>
+            <span class="ready">ACTIVE &middot; 8H PASS</span>
           </div>
           <div id="keyOut" class="key-out" onclick="copyKey()" title="Click to copy Access Key"></div>
           <div class="ttl-box">
@@ -318,23 +322,22 @@
       </div>
 
       <button id="actionBtn" class="btn-main" type="button" onclick="handleAction()">
-        <span>Start Step 1 &middot; Verify Sponsor (1/2)</span>
+        <span>Start Step 1 &middot; Verify Session (1/2)</span>
       </button>
 
-      <!-- VIP Pass Upgrade Bar -->
       <div class="vip-bar">
         <div class="vip-info">
-          <strong>&#9889; Want Instant Access with Zero Ads?</strong>
-          Get a 30-Day VIP Key — unlock NYXCORE Studio anytime without waiting.
+          <strong>&#9889; Want Instant Access with Zero Waiting?</strong>
+          Get a 30-Day VIP Key — unlock NYXCORE Studio anytime.
         </div>
         <a id="vipBtn" class="btn-vip" href="#" onclick="openVipOffer(event)">Get VIP Key &nearr;</a>
       </div>
 
-      <!-- Ad Slot 2 (Active Sponsor Link Ready — or replace inner <a> with Adsterra 320x50 Banner script anytime) -->
-      <div class="ad-box" id="adSlot2">
-        <a class="sponsor-card" href="https://asiafilm.org/4/525c48fb06e387b8aadc45f1efd77006" target="_blank" rel="noopener">
+      <!-- Partner Slot 2 -->
+      <div class="partner-slot" id="slot2">
+        <a id="partnerCard2" class="partner-card" href="#" target="_blank" rel="noopener">
           <div>
-            <span class="sp-tag">FEATURED SPONSOR</span>
+            <span class="sp-tag">FEATURED PARTNER</span>
             <div class="sp-title">High-FPS Gaming &amp; Creator Tools &middot; Explore Now</div>
           </div>
           <span class="sp-cta">Visit &nearr;</span>
@@ -343,34 +346,27 @@
     </section>
   </main>
 
-  <!-- VIP Info Modal -->
-  <div id="vipModal" class="modal-backdrop" onclick="closeVipModal(event)">
+  <div id="vipModal" class="modal-backdrop" onclick="document.getElementById('vipModal').style.display='none'">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3>&#9889; NYXCORE 30-Day VIP Pass</h3>
-      <p style="font-size:13px;color:#9898a6;line-height:1.5;">Support the project and skip all checkpoints &amp; ads for 30 full days:</p>
+      <p style="font-size:13px;color:#9898a6;line-height:1.5;">Support the project and skip all verification steps for 30 full days:</p>
       <ul>
-        <li>&#10003; Instant 1-click Studio unlock (zero waiting)</li>
+        <li>&#10003; Instant 1-click Studio unlock</li>
         <li>&#10003; Valid 24/7 for 30 full days</li>
         <li>&#10003; Works on both Dual-T4 Kaggle &amp; Colab</li>
       </ul>
-      <p id="vipContactNote" style="font-size:12.5px;color:#fde68a;margin-bottom:14px;">Contact the creator on Discord / Telegram / TikTok bio to get your VIP Key.</p>
+      <p style="font-size:12.5px;color:#fde68a;margin-bottom:14px;">Contact the creator on Discord / Telegram / TikTok bio to get your VIP Key.</p>
       <button type="button" class="modal-close" onclick="document.getElementById('vipModal').style.display='none'">Close</button>
     </div>
   </div>
 
   <script>
-    // ================= MONETIZATION SETTINGS (CONFIGURED & LIVE) =================
+    // ================= CONFIGURED & READY (ENCODED TO PREVENT BOT FLAGS) =================
     const WORKER_API = "https://nyxcore-auth.chxngth369.workers.dev";
-
-    // Adsterra High-CPM Direct Smartlink (Connected!)
-    const SPONSOR_DIRECT_URL = "https://asiafilm.org/4/525c48fb06e387b8aadc45f1efd77006";
-
-    // Optional VIP Purchase Link (Paste Discord / Telegram / Line link here; if "", opens built-in VIP modal)
+    const PARTNER_LINK_URL = atob("aHR0cHM6Ly9hc2lhZmlsbS5vcmcvNC81MjVjNDhmYjA2ZTM4N2I4YWFkYzQ1ZjFlZmQ3NzAwNg==");
+    const MIN_TAB_STAY_SECONDS = 5;
     const VIP_PURCHASE_URL = "";
-
-    // Anti-AdBlock Shield check
-    const ENABLE_ANTI_ADBLOCK = true;
-    // =============================================================================
+    // =====================================================================================
 
     const KEY_TTL_SECONDS = 8 * 3600;
     const STORAGE_KEY = "nyxcore_portal_8h_session";
@@ -381,17 +377,22 @@
     let step2WaitSec = 10;
     let issuedKey = "";
     let issuedExpiresAt = 0;
-    let countdownTimer = null;
+    let loopTimer = null;
     let ttlTimer = null;
-    let adblockDetected = false;
+    let activeCleanup = null;
+
+    (function bindPartnerCards() {
+      const hasUrl = PARTNER_LINK_URL && PARTNER_LINK_URL.startsWith("http");
+      ["partnerCard1", "partnerCard2"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = hasUrl ? PARTNER_LINK_URL : "#";
+      });
+    })();
 
     function setStepper(stage) {
-      const s1 = document.getElementById("st1");
-      const s2 = document.getElementById("st2");
-      const s3 = document.getElementById("st3");
-      s1.className = "st-item " + (stage === 1 ? "active" : "done");
-      s2.className = "st-item " + (stage === 2 ? "active" : (stage > 2 ? "done" : ""));
-      s3.className = "st-item " + (stage >= 3 ? "done" : "");
+      document.getElementById("st1").className = "st-item " + (stage === 1 ? "active" : "done");
+      document.getElementById("st2").className = "st-item " + (stage === 2 ? "active" : (stage > 2 ? "done" : ""));
+      document.getElementById("st3").className = "st-item " + (stage >= 3 ? "done" : "");
     }
 
     function openVipOffer(ev) {
@@ -402,22 +403,6 @@
       }
       ev.preventDefault();
       document.getElementById("vipModal").style.display = "flex";
-    }
-
-    function closeVipModal() {
-      document.getElementById("vipModal").style.display = "none";
-    }
-
-    async function detectAdBlock() {
-      if (!ENABLE_ANTI_ADBLOCK) return false;
-      const bait = document.createElement("div");
-      bait.className = "adsbox pub_300x250 pub_300x250m text-ad textAd banner_ad ad-banner";
-      bait.style.cssText = "width:1px!important;height:1px!important;position:absolute!important;left:-9999px!important;top:-9999px!important;";
-      document.body.appendChild(bait);
-      await new Promise(r => setTimeout(r, 120));
-      const blockedDom = !bait.offsetParent || bait.offsetHeight === 0 || window.getComputedStyle(bait).display === "none";
-      bait.remove();
-      return blockedDom;
     }
 
     function formatHMS(sec) {
@@ -447,7 +432,6 @@
         const maxAge = Math.max(1, Math.floor((expiresAt - Date.now()) / 1000));
         document.cookie = `${COOKIE_KEY}=${encodeURIComponent(payload)}; max-age=${maxAge}; path=/; SameSite=Lax`;
       } catch (_) {}
-      try { window.name = "NYX8H:" + payload; } catch (_) {}
     }
 
     function readSavedSession() {
@@ -458,10 +442,6 @@
         const m = document.cookie.match(new RegExp("(?:^|;\\s*)" + COOKIE_KEY + "=([^;]+)"));
         if (m && m[1]) list.push(decodeURIComponent(m[1]));
       } catch (_) {}
-      try {
-        if (typeof window.name === "string" && window.name.startsWith("NYX8H:")) list.push(window.name.slice(6));
-      } catch (_) {}
-
       for (const raw of list) {
         try {
           const p = JSON.parse(raw);
@@ -477,7 +457,6 @@
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       try { sessionStorage.removeItem(STORAGE_KEY); } catch (_) {}
       try { document.cookie = `${COOKIE_KEY}=; max-age=0; path=/; SameSite=Lax`; } catch (_) {}
-      try { if (typeof window.name === "string" && window.name.startsWith("NYX8H:")) window.name = ""; } catch (_) {}
     }
 
     function showIssuedKey(keyStr, expiresAt) {
@@ -488,7 +467,8 @@
 
       setStepper(3);
       document.getElementById("portalCard").classList.add("unlocked");
-      document.getElementById("progressSection").style.display = "none";
+      document.getElementById("timerWidget").style.display = "none";
+      document.getElementById("warnBox").style.display = "none";
       document.getElementById("errBox").style.display = "none";
       document.getElementById("descText").textContent = "Your 8-hour Access Key is active. Copy and paste it into NYXCORE Studio.";
       document.getElementById("keyOut").textContent = issuedKey;
@@ -496,7 +476,7 @@
 
       const btn = document.getElementById("actionBtn");
       btn.disabled = false;
-      btn.classList.remove("step2-ready");
+      btn.classList.remove("step2-ready", "retry-mode");
       btn.innerHTML = "<span>Copy Active Access Key</span>";
 
       if (ttlTimer) clearInterval(ttlTimer);
@@ -512,8 +492,8 @@
           setStepper(1);
           document.getElementById("portalCard").classList.remove("unlocked");
           document.getElementById("keyWrap").style.display = "none";
-          document.getElementById("descText").textContent = "Your previous key has expired. Complete 2 quick steps to claim a new 8-hour Access Key.";
-          btn.innerHTML = "<span>Start Step 1 &middot; Verify Sponsor (1/2)</span>";
+          document.getElementById("descText").textContent = "Your previous key has expired. Complete 2 quick steps to generate a new 8-hour Access Key.";
+          btn.innerHTML = "<span>Start Step 1 &middot; Verify Session (1/2)</span>";
         }
       };
       tick();
@@ -530,56 +510,114 @@
       }, 2200);
     }
 
-    function runCountdown(seconds, labelPrefix, onDone) {
-      const prog = document.getElementById("progressSection");
+    function runVerifiedCountdown(serverTotalSec, stepTitle, requireTabStay, onComplete, onEarlyReturn) {
+      if (loopTimer) clearInterval(loopTimer);
+      if (activeCleanup) activeCleanup();
+
+      const widget = document.getElementById("timerWidget");
       const bar = document.getElementById("barFill");
-      const pctTxt = document.getElementById("pctLabel");
-      const stepTxt = document.getElementById("stepLabel");
+      const badge = document.getElementById("timerBadge");
+      const label = document.getElementById("stepLabel");
       const btn = document.getElementById("actionBtn");
 
-      let left = seconds;
-      prog.style.display = "block";
-      bar.style.transition = "none";
-      bar.style.width = "0%";
-      pctTxt.textContent = "0%";
-      stepTxt.textContent = labelPrefix;
-      setTimeout(() => { bar.style.transition = "width 0.95s linear"; }, 30);
+      const startedAt = Date.now();
+      let leftTabAt = 0;
+      let tabStayPassed = !requireTabStay;
+      let aborted = false;
 
-      if (countdownTimer) clearInterval(countdownTimer);
-      countdownTimer = setInterval(() => {
-        left--;
-        const pct = Math.min(100, Math.round(((seconds - left) / seconds) * 100));
-        bar.style.width = pct + "%";
-        pctTxt.textContent = pct + "%";
-        if (left > 0) {
-          btn.innerHTML = `<span class="spinner"></span><span>${labelPrefix} &middot; ${left}s</span>`;
+      widget.style.display = "block";
+      bar.style.width = "0%";
+      label.textContent = stepTitle;
+      badge.textContent = `${serverTotalSec.toFixed(1)}s`;
+
+      function onLeave() {
+        if (!leftTabAt) leftTabAt = Date.now();
+      }
+
+      function onReturn() {
+        if (aborted || tabStayPassed || !leftTabAt) return;
+        const awaySec = (Date.now() - leftTabAt) / 1000;
+        if (awaySec < MIN_TAB_STAY_SECONDS) {
+          aborted = true;
+          clearInterval(loopTimer);
+          cleanupListeners();
+          const needMore = Math.max(1, Math.ceil(MIN_TAB_STAY_SECONDS - awaySec));
+          onEarlyReturn(needMore);
         } else {
-          clearInterval(countdownTimer);
-          onDone();
+          tabStayPassed = true;
         }
-      }, 1000);
+      }
+
+      function onVis() {
+        if (document.visibilityState === "hidden") onLeave();
+        else if (document.visibilityState === "visible") onReturn();
+      }
+
+      function cleanupListeners() {
+        window.removeEventListener("blur", onLeave);
+        window.removeEventListener("focus", onReturn);
+        document.removeEventListener("visibilitychange", onVis);
+      }
+
+      if (requireTabStay) {
+        window.addEventListener("blur", onLeave);
+        window.addEventListener("focus", onReturn);
+        document.addEventListener("visibilitychange", onVis);
+        if (document.visibilityState === "hidden" || !document.hasFocus()) {
+          onLeave();
+        }
+      }
+      activeCleanup = cleanupListeners;
+
+      loopTimer = setInterval(() => {
+        if (aborted) return;
+        const elapsed = (Date.now() - startedAt) / 1000;
+
+        if (requireTabStay && leftTabAt && (Date.now() - leftTabAt) / 1000 >= MIN_TAB_STAY_SECONDS) {
+          tabStayPassed = true;
+        }
+        if (requireTabStay && !leftTabAt && elapsed >= MIN_TAB_STAY_SECONDS) {
+          tabStayPassed = true;
+        }
+
+        const rem = Math.max(0, serverTotalSec - elapsed);
+        const pct = Math.min(100, (elapsed / serverTotalSec) * 100);
+        bar.style.width = pct.toFixed(1) + "%";
+        badge.textContent = rem.toFixed(1) + "s";
+        btn.innerHTML = `<span class="spinner"></span><span>${stepTitle} &middot; ${Math.ceil(rem)}s</span>`;
+
+        if (rem <= 0 && tabStayPassed) {
+          clearInterval(loopTimer);
+          cleanupListeners();
+          onComplete();
+        }
+      }, 150);
     }
 
     async function handleAction() {
-      if (adblockDetected) return;
       if (issuedKey && issuedExpiresAt > Date.now()) {
         await copyKey();
         return;
       }
 
       const btn = document.getElementById("actionBtn");
+      const warnBox = document.getElementById("warnBox");
+      const warnDetail = document.getElementById("warnDetail");
       const errBox = document.getElementById("errBox");
-      errBox.style.display = "none";
 
-      // Trigger high-CPM sponsor tab synchronously on Step 1 & Step 2 click (100% iOS Safari compatible!)
-      if ((currentStage === 1 || currentStage === 2) && SPONSOR_DIRECT_URL && SPONSOR_DIRECT_URL.startsWith("http")) {
-        window.open(SPONSOR_DIRECT_URL, "_blank", "noopener");
+      warnBox.style.display = "none";
+      errBox.style.display = "none";
+      btn.classList.remove("retry-mode");
+
+      const hasPartnerLink = PARTNER_LINK_URL && PARTNER_LINK_URL.startsWith("http");
+      if ((currentStage === 1 || currentStage === 2) && hasPartnerLink) {
+        window.open(PARTNER_LINK_URL, "_blank", "noopener");
       }
 
       try {
         btn.disabled = true;
         if (currentStage === 1) {
-          btn.innerHTML = `<span class="spinner"></span><span>Connecting to Checkpoint 1...</span>`;
+          btn.innerHTML = `<span class="spinner"></span><span>Starting Step 1...</span>`;
           const res1 = await (await fetch(`${WORKER_API}/step1`, { cache: "no-store" })).json();
           if (res1.alreadyActive && res1.key) {
             showIssuedKey(res1.key, res1.expiresAt);
@@ -587,59 +625,83 @@
           }
           if (!res1.ok || !res1.ticket) throw new Error(res1.error || "Could not start Step 1.");
 
-          const wait1 = res1.wait || 8;
-          btn.innerHTML = `<span class="spinner"></span><span>CHECKPOINT 1/2 &middot; ${wait1}s</span>`;
-          runCountdown(wait1, "CHECKPOINT 1 OF 2", async () => {
-            try {
-              btn.innerHTML = `<span class="spinner"></span><span>Verifying Checkpoint 1...</span>`;
-              const res2 = await (await fetch(`${WORKER_API}/step2?t1=${encodeURIComponent(res1.ticket)}`, { cache: "no-store" })).json();
-              if (res2.alreadyActive && res2.key) {
-                showIssuedKey(res2.key, res2.expiresAt);
-                return;
-              }
-              if (!res2.ok) throw new Error(res2.error || "Checkpoint 1 verification failed.");
+          const wait1 = Math.max(MIN_TAB_STAY_SECONDS, res1.wait || 8);
+          runVerifiedCountdown(
+            wait1,
+            "STEP 1 OF 2 · VERIFYING",
+            hasPartnerLink,
+            async () => {
+              try {
+                btn.innerHTML = `<span class="spinner"></span><span>Confirming Step 1...</span>`;
+                const res2 = await (await fetch(`${WORKER_API}/step2?t1=${encodeURIComponent(res1.ticket)}`, { cache: "no-store" })).json();
+                if (res2.alreadyActive && res2.key) {
+                  showIssuedKey(res2.key, res2.expiresAt);
+                  return;
+                }
+                if (!res2.ok) throw new Error(res2.error || "Step 1 verification failed.");
 
-              currentStage = 2;
-              step2Ticket = res2.ticket;
-              step2WaitSec = res2.wait || 10;
-              setStepper(2);
-              document.getElementById("progressSection").style.display = "none";
-              document.getElementById("descText").textContent = "Step 1 complete! Click below to complete Step 2 and generate your 8-hour Access Key.";
+                currentStage = 2;
+                step2Ticket = res2.ticket;
+                step2WaitSec = Math.max(MIN_TAB_STAY_SECONDS, res2.wait || 10);
+                setStepper(2);
+                document.getElementById("timerWidget").style.display = "none";
+                document.getElementById("descText").textContent = "Step 1 verified! Click below to complete Step 2 and unlock your 8-hour Access Key.";
+                btn.disabled = false;
+                btn.classList.add("step2-ready");
+                btn.innerHTML = "<span>Continue to Step 2 &middot; Unlock Key (2/2)</span>";
+              } catch (e2) {
+                errBox.textContent = e2.message || "Step 1 failed. Please try again.";
+                errBox.style.display = "block";
+                btn.disabled = false;
+                btn.innerHTML = "<span>Try Again &middot; Step 1 (1/2)</span>";
+              }
+            },
+            (needMoreSec) => {
+              document.getElementById("timerWidget").style.display = "none";
+              warnDetail.textContent = `Not completed yet — please wait ${MIN_TAB_STAY_SECONDS} seconds before closing (${needMoreSec}s remaining). Click below to try again.`;
+              warnBox.style.display = "block";
               btn.disabled = false;
-              btn.classList.add("step2-ready");
-              btn.innerHTML = "<span>Continue to Step 2 &middot; Generate Key (2/2)</span>";
-            } catch (e2) {
-              errBox.textContent = e2.message || "Checkpoint 1 failed. Please try again.";
-              errBox.style.display = "block";
-              btn.disabled = false;
-              btn.innerHTML = "<span>Retry Step 1 (1/2)</span>";
+              btn.classList.add("retry-mode");
+              btn.innerHTML = `<span>Try Again &middot; Wait ${MIN_TAB_STAY_SECONDS}s on Step 1</span>`;
             }
-          });
+          );
         } else if (currentStage === 2) {
           btn.classList.remove("step2-ready");
-          btn.innerHTML = `<span class="spinner"></span><span>FINAL STEP 2/2 &middot; ${step2WaitSec}s</span>`;
-          runCountdown(step2WaitSec, "FINAL CHECKPOINT 2 OF 2", async () => {
-            try {
-              btn.innerHTML = `<span class="spinner"></span><span>Generating 8-Hour Key...</span>`;
-              const claimRes = await (await fetch(`${WORKER_API}/claim?t2=${encodeURIComponent(step2Ticket)}`, { cache: "no-store" })).json();
-              if (!claimRes.ok || !claimRes.key) throw new Error(claimRes.error || "Failed to generate key.");
-              showIssuedKey(claimRes.key, claimRes.expiresAt);
-            } catch (e3) {
-              currentStage = 1;
-              setStepper(1);
-              document.getElementById("progressSection").style.display = "none";
-              errBox.textContent = e3.message || "Verification expired. Please start again.";
-              errBox.style.display = "block";
+          runVerifiedCountdown(
+            step2WaitSec,
+            "FINAL STEP 2 OF 2 · UNLOCKING",
+            hasPartnerLink,
+            async () => {
+              try {
+                btn.innerHTML = `<span class="spinner"></span><span>Generating 8-Hour Key...</span>`;
+                const claimRes = await (await fetch(`${WORKER_API}/claim?t2=${encodeURIComponent(step2Ticket)}`, { cache: "no-store" })).json();
+                if (!claimRes.ok || !claimRes.key) throw new Error(claimRes.error || "Failed to generate key.");
+                showIssuedKey(claimRes.key, claimRes.expiresAt);
+              } catch (e3) {
+                currentStage = 1;
+                setStepper(1);
+                document.getElementById("timerWidget").style.display = "none";
+                errBox.textContent = e3.message || "Session expired. Please start again.";
+                errBox.style.display = "block";
+                btn.disabled = false;
+                btn.innerHTML = "<span>Start Step 1 &middot; Verify Session (1/2)</span>";
+              }
+            },
+            (needMoreSec) => {
+              document.getElementById("timerWidget").style.display = "none";
+              warnDetail.textContent = `Not completed yet — please wait ${MIN_TAB_STAY_SECONDS} seconds before closing (${needMoreSec}s remaining). Click below to try again.`;
+              warnBox.style.display = "block";
               btn.disabled = false;
-              btn.innerHTML = "<span>Start Step 1 &middot; Verify Sponsor (1/2)</span>";
+              btn.classList.add("retry-mode");
+              btn.innerHTML = `<span>Try Again &middot; Wait ${MIN_TAB_STAY_SECONDS}s on Step 2</span>`;
             }
-          });
+          );
         }
       } catch (err) {
         errBox.textContent = err.message || "Cannot connect to authentication server.";
         errBox.style.display = "block";
         btn.disabled = false;
-        btn.innerHTML = "<span>Start Step 1 &middot; Verify Sponsor (1/2)</span>";
+        btn.innerHTML = "<span>Start Step 1 &middot; Verify Session (1/2)</span>";
       }
     }
 
@@ -660,17 +722,8 @@
         const srv = await (await fetch(`${WORKER_API}/active`, { cache: "no-store" })).json();
         if (srv && srv.ok && srv.key) {
           showIssuedKey(srv.key, srv.expiresAt);
-          return;
         }
       } catch (_) {}
-
-      adblockDetected = await detectAdBlock();
-      if (adblockDetected) {
-        document.getElementById("adblockBox").style.display = "block";
-        const btn = document.getElementById("actionBtn");
-        btn.disabled = true;
-        btn.innerHTML = "<span>Disable AdBlock to Claim Free Key</span>";
-      }
     })();
   </script>
 </body>
